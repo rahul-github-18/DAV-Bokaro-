@@ -1,0 +1,1973 @@
+@model Dav4BokaroDotNet.Models.RegistrationViewModel
+@inject Dav4BokaroDotNet.Data.AppDbContext DbContext
+@{
+    Layout = null;
+    var dropdowns = DbContext.DropdownOptions.OrderBy(d => d.DisplayOrder).ToList();
+    var regClasses = dropdowns.Where(d => d.DropdownKey == "reg_class").ToList();
+    var genders = dropdowns.Where(d => d.DropdownKey == "gender").ToList();
+    var bloodGroups = dropdowns.Where(d => d.DropdownKey == "blood_grp").ToList();
+    var religions = dropdowns.Where(d => d.DropdownKey == "religion").ToList();
+    var castes = dropdowns.Where(d => d.DropdownKey == "stu_caste").ToList();
+    var categories = dropdowns.Where(d => d.DropdownKey == "category").ToList();
+    var motherTongues = dropdowns.Where(d => d.DropdownKey == "mother_tounge").ToList();
+    var specialNeeds = dropdowns.Where(d => d.DropdownKey == "stu_spcial_need").ToList();
+    var docTypes = dropdowns.Where(d => d.DropdownKey == "add_proff_doc").ToList();
+    var boards = dropdowns.Where(d => d.DropdownKey == "board").ToList();
+    var mediums = dropdowns.Where(d => d.DropdownKey == "med_of_ins").ToList();
+    var streams = dropdowns.Where(d => d.DropdownKey == "stream").ToList();
+    var fPreNames = dropdowns.Where(d => d.DropdownKey == "f_pre_nm").ToList();
+    var mPreNames = dropdowns.Where(d => d.DropdownKey == "m_pre_nm").ToList();
+    var fOccupations = dropdowns.Where(d => d.DropdownKey == "f_occupation").ToList();
+    var mOccupations = dropdowns.Where(d => d.DropdownKey == "m_occupation").ToList();
+    var fAlumniOpts = dropdowns.Where(d => d.DropdownKey == "f_alumni").ToList();
+    var mAlumniOpts = dropdowns.Where(d => d.DropdownKey == "m_alumni").ToList();
+    var siblingOpts = dropdowns.Where(d => d.DropdownKey == "sibling_curr_studying").ToList();
+    var transportOpts = dropdowns.Where(d => d.DropdownKey == "is_transport").ToList();
+    var proficiencyOpts = dropdowns.Where(d => d.DropdownKey == "proficiency").ToList();
+    var academicOpts = dropdowns.Where(d => d.DropdownKey == "academic_performance").ToList();
+}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+	<title>Registration Form</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="/css/bootstrap-datepicker.min.css">
+	<link rel="stylesheet" href="/css/bootstrap.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+	<link rel="stylesheet" href="/css/jquery.toast.min.css">
+	<link rel="stylesheet" href="/css/sweetalert2.min.css">
+	<script src="/js/jquery-2.1.4.min.js"></script>
+	<script src="/js/bootstrap.min.js"></script>
+	<script src="/js/bootstrap-datepicker.min.js"></script>
+	<script type="text/javascript" src="/js/jquery.toast.min.js"></script>
+	<script src="/js/sweetalert2.min.js"></script>
+
+	<link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="page-register">
+	<div class="container">
+		<div class="main">
+			<!-- header -->
+			<div class="registration-header">
+				<img src="/images/logo.jpg" class="img-responsive" alt="School Logo">
+				<div>
+					<h1 class="school-title">DAV PUBLIC SCHOOL, SECTOR-IV</h1>
+					<p class="school-place">BOKARO,RANCHI(JHARKHAND)</p>
+					<p class="form-session">
+                        @if (ViewBag.IsEdit == true)
+                        {
+                            <span style="color: var(--orange); font-weight: 800; font-size: 16px;">EDIT STUDENT DETAILS - REGISTRATION ID: #@ViewBag.Id.ToString("D5")</span>
+                        }
+                        else
+                        {
+                            @:CLASS XI REGISTRATION FORM (for Session <span>2026-2027</span>)
+                        }
+                    </p>
+				</div>
+				
+			</div>
+			<!-- end header -->
+			<div class="registration-layout">
+				<aside class="progress-panel">
+					<h2>Registration Progress</h2>
+					<ul class="progress-list">
+						<li data-target="#step-section-1">
+							<span class="step-dot">1</span>
+							<span><span class="progress-title">Student Details</span><span class="progress-subtitle">Personal info</span></span>
+						</li>
+						<li data-target="#step-section-2">
+							<span class="step-dot">2</span>
+							<span><span class="progress-title">Address Details</span><span class="progress-subtitle">Residential &amp; Permanent</span></span>
+						</li>
+						<li data-target="#step-section-3">
+							<span class="step-dot">3</span>
+							<span><span class="progress-title">Academic Details</span><span class="progress-subtitle">Previous school &amp; stream</span></span>
+						</li>
+						<li data-target="#step-section-4">
+							<span class="step-dot">4</span>
+							<span><span class="progress-title">Parent Details</span><span class="progress-subtitle">Father &amp; Mother info</span></span>
+						</li>
+						<li data-target="#step-section-5">
+							<span class="step-dot">5</span>
+							<span><span class="progress-title">Documents</span><span class="progress-subtitle">Upload photographs</span></span>
+						</li>
+						<li data-target="#step-section-6">
+							<span class="step-dot">6</span>
+							<span><span class="progress-title">Payment</span><span class="progress-subtitle">Fee payment</span></span>
+						</li>
+					</ul>
+
+					
+				</aside>
+
+				<div class="form-panel">
+			<form autocomplete="off" id="adm_xi_form" asp-controller="Home" asp-action="@(ViewBag.IsEdit == true ? "EditStudent" : "Register")" asp-route-id="@(ViewBag.IsEdit == true ? ViewBag.Id : null)" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" id="edit_special_need_write" value="@Model.special_need_write" />
+                <input type="hidden" id="edit_doc_det_write" value="@Model.doc_det_write" />
+                <input type="hidden" id="edit_emp_no" value="@Model.emp_no" />
+                <input type="hidden" id="edit_profincy_write" value="@Model.profincy_write" />
+                <input type="hidden" id="edit_exemplary_textbox" value="@Model.exemplary_textbox" />
+                <input type="hidden" id="edit_bus_distance_write" value="@Model.bus_distance_write" />
+                
+                <input type="hidden" id="edit_f_buss_firm" value="@Model.f_buss_firm" />
+                <input type="hidden" id="edit_f_buss_type" value="@Model.f_buss_type" />
+                <input type="hidden" id="edit_f_buss_shopkeeper" value="@Model.f_buss_shopkeeper" />
+                <input type="hidden" id="edit_f_buss_ownership" value="@Model.f_buss_ownership" />
+                <input type="hidden" id="edit_f_self_employed" value="@Model.f_self_employed" />
+                <input type="hidden" id="edit_f_service_org" value="@Model.f_service_org" />
+                <input type="hidden" id="edit_f_service_degi" value="@Model.f_service_degi" />
+                <input type="hidden" id="edit_f_service_mob_no" value="@Model.f_service_mob_no" />
+                <input type="hidden" id="edit_f_service_add" value="@Model.f_service_add" />
+                
+                <input type="hidden" id="edit_m_buss_firm" value="@Model.m_buss_firm" />
+                <input type="hidden" id="edit_m_buss_type" value="@Model.m_buss_type" />
+                <input type="hidden" id="edit_m_buss_shopkeeper" value="@Model.m_buss_shopkeeper" />
+                <input type="hidden" id="edit_m_buss_ownership" value="@Model.m_buss_ownership" />
+                <input type="hidden" id="edit_m_self_employed" value="@Model.m_self_employed" />
+                <input type="hidden" id="edit_m_service_org" value="@Model.m_service_org" />
+                <input type="hidden" id="edit_m_service_degi" value="@Model.m_service_degi" />
+                <input type="hidden" id="edit_m_service_mob_no" value="@Model.m_service_mob_no" />
+                <input type="hidden" id="edit_m_service_add" value="@Model.m_service_add" />
+                
+                <input type="hidden" id="edit_selected_subject_option" value="@ViewBag.SelectedSubjectOption" />
+
+                <input type="hidden" name="stu_photo_base64" id="stu_photo_base64" value="@ViewBag.SavedStuPhoto" />
+                <input type="hidden" name="fat_photo_base64" id="fat_photo_base64" value="@ViewBag.SavedFatPhoto" />
+                <input type="hidden" name="mot_photo_base64" id="mot_photo_base64" value="@ViewBag.SavedMotPhoto" />
+
+				<fieldset class="scheduler-border" id="step-section-1">
+					<legend class="scheduler-border">REGISTRATION CLASS</legend>
+					<div class="row">
+						<div class="col-sm-6">
+							<div class="form-group">
+								<label>Student Registration Class <span style="color:red">*</span></label>
+								<select class="form-control" asp-for="reg_class" required="">
+									@foreach (var opt in regClasses)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="reg_class" class="text-danger"></span>
+							</div>
+						</div>
+					</div>
+				</fieldset>
+
+				<fieldset class="scheduler-border">
+					<legend class="scheduler-border">APPLICANT'S PARTICULARS</legend>
+					<div class="row">
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Email Id <span class="sf">(To be used for the entire session)</span> <span>*</span></label>
+								<input type="email" required="" class="form-control" asp-for="email" onkeypress="return event.charCode >= 48 && event.charCode <= 57 || event.charCode >= 64 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 95|| event.charCode == 46" style="text-transform: lowercase">
+                                <span asp-validation-for="email" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Contact No. <span class="sf">(To be used for the entire session)</span> <span>*</span></label>
+								<input type="number" class="form-control" asp-for="contact_no" onkeypress="if(this.value.length==10) { return false;}" min="0" required="" onchange="no_validate(10,this)">
+                                <span asp-validation-for="contact_no" class="text-danger"></span>
+							</div>
+						</div>
+					</div>
+				</fieldset>
+
+
+				<fieldset class="scheduler-border">
+					<legend class="scheduler-border">STUDENT'S PARTICULARS</legend>
+					<div class="row">
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>First Name <span>*</span></label>
+								<input type="text" class="form-control" asp-for="first_nm" pattern="^[a-zA-Z][\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" style="text-transform: uppercase;" required="">
+                                <span asp-validation-for="first_nm" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Middle Name </label>
+								<input type="text" class="form-control" asp-for="middle_nm" pattern="^[a-zA-Z][\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" style="text-transform: uppercase;">
+                                <span asp-validation-for="middle_nm" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Last Name </label>
+								<input type="text" class="form-control" asp-for="last_nm" pattern="^[a-zA-Z][\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" style="text-transform: uppercase;">
+                                <span asp-validation-for="last_nm" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-6">
+							<div class="form-group">
+								<label>Date of Birth <span>*</span></label>
+								<input type="text" class="form-control datepicker" asp-for="dob" required="" onchange="dob_word(this.value)">
+                                <span asp-validation-for="dob" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-6">
+							<div class="form-group">
+								<label>Birth Certificate No.<span class="sf">(As in Certificate issue by Municipal Corparation)</span> </label>
+								<input type="text" class="form-control" asp-for="dob_no" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46 || event.charCode >= 48 && event.charCode <= 57" value="NA">
+                                <span asp-validation-for="dob_no" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Student's Age <span class="sf">(in Word)</span></label>
+								<input type="text" class="form-control" asp-for="stu_age_no" readonly="">
+                                <span asp-validation-for="stu_age_no" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Gender <span>*</span></label>
+								<select class="form-control" asp-for="gender" required="">
+									<option value="">Select</option>
+									@foreach (var opt in genders)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="gender" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Blood Group <span>*</span></label>
+								<select class="form-control" asp-for="blood_grp" required="">
+									<option value="">Select</option>
+									@foreach (var opt in bloodGroups)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="blood_grp" class="text-danger"></span>
+							</div>
+						</div>
+
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Religion <span>*</span></label>
+								<select class="form-control" asp-for="religion" required="">
+									<option value="">Select</option>
+									@foreach (var opt in religions)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="religion" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Student's Caste <span>*</span></label>
+								<select class="form-control" asp-for="stu_caste" required="">
+									<option value="">Select</option>
+									@foreach (var opt in castes)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="stu_caste" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Category <span>*</span></label>
+								<select class="form-control" asp-for="category" required="" onchange="cat(this.value)">
+									<option value="">Select</option>
+									@foreach (var opt in categories)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="category" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div id="load_cat"></div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Nationality <span>*</span></label>
+								<input type="text" class="form-control" asp-for="nationality" pattern="^[a-zA-Z][\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" required="" value="INDIAN">
+                                <span asp-validation-for="nationality" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Mother Tongue <span>*</span></label>
+								<select class="form-control" asp-for="mother_tounge" required="">
+									<option value="">Select</option>
+									@foreach (var opt in motherTongues)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="mother_tounge" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Aadhaar No. <span style="color:red">*</span></label>
+								<input type="number" class="form-control" asp-for="stu_aadhaar_no" onkeypress="if(this.value.length==12) { return false;}" min="0" onchange="no_validate(12,this)" required="">
+                                <span asp-validation-for="stu_aadhaar_no" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Is Child With Special Need? <span style="color:red">*</span></label>
+								<select class="form-control" asp-for="stu_spcial_need" onchange="special_need(this.value)" required="">
+									<option value="">SELECT</option>
+									@foreach (var opt in specialNeeds)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="stu_spcial_need" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div id="load_special_need"></div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Address Proof Document <span>*</span></label>
+								<select class="form-control" asp-for="add_proff_doc" required="" onchange="getDocDet(this.value)">
+									<option value="">Select</option>
+									@foreach (var opt in docTypes)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="add_proff_doc" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div id="load_doc_det" class="col-sm-4 dynamic-field-slot">
+						</div>
+					</div>
+				</fieldset>
+
+				<div class="row" id="step-section-2">
+					<div class="col-sm-6">
+						<fieldset class="scheduler-border">
+							<legend class="scheduler-border">RESIDENTIAL ADDRESS</legend>
+							<div class="row">
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>House No. <span>*</span></label>
+										<textarea required="" class="form-control" asp-for="r_house_no" rows="4"></textarea>
+                                        <span asp-validation-for="r_house_no" class="text-danger"></span>
+									</div>
+								</div>
+
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>Road/Street <span>*</span></label>
+										<input type="text" class="form-control" asp-for="r_road_street" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46 || event.charCode >= 48 && event.charCode <= 57" required="">
+                                        <span asp-validation-for="r_road_street" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>Locality <span>*</span></label>
+										<input type="text" class="form-control" asp-for="r_locality" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46 || event.charCode >= 48 && event.charCode <= 57" required="">
+                                        <span asp-validation-for="r_locality" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>P.S/P.O <span>*</span></label>
+										<input type="text" class="form-control" asp-for="r_ps_po" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46 || event.charCode >= 48 && event.charCode <= 57" required="">
+                                        <span asp-validation-for="r_ps_po" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>District <span>*</span></label>
+										<input type="text" class="form-control" asp-for="r_district" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46 || event.charCode >= 48 && event.charCode <= 57" required="">
+                                        <span asp-validation-for="r_district" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>Pin Code <span>*</span></label>
+										<input type="number" class="form-control" asp-for="r_pin_code" onkeypress="if(this.value.length==6) { return false;}" min="0" required="" onchange="no_validate(6,this)">
+                                        <span asp-validation-for="r_pin_code" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>State <span>*</span></label>
+										<input type="text" class="form-control" asp-for="r_state" pattern="^[a-zA-Z][\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" required="">
+                                        <span asp-validation-for="r_state" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>Country <span>*</span></label>
+										<input type="text" class="form-control" asp-for="r_country" pattern="^[a-zA-Z][\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" required="">
+                                        <span asp-validation-for="r_country" class="text-danger"></span>
+									</div>
+								</div>
+							</div>
+						</fieldset>
+					</div>
+
+					<div class="col-sm-6">
+						<fieldset class="scheduler-border">
+							<legend class="scheduler-border">PERMANENT ADDRESS</legend>
+							<div class="row">
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Address <input type="checkbox" name="chk" onclick="sameAs()"><span class="sf"> (If same as Residential address)</span></label>
+										<textarea class="form-control" asp-for="p_house_no" rows="4"></textarea>
+                                        <span asp-validation-for="p_house_no" class="text-danger"></span>
+									</div>
+								</div>
+
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>Road/Street</label>
+										<input type="text" class="form-control" asp-for="p_road_street" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46 || event.charCode >= 48 && event.charCode <= 57">
+                                        <span asp-validation-for="p_road_street" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>Locality </label>
+										<input type="text" class="form-control" asp-for="p_locality" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46 || event.charCode >= 48 && event.charCode <= 57">
+                                        <span asp-validation-for="p_locality" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>P.S/P.O</label>
+										<input type="text" class="form-control" asp-for="p_ps_po" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46">
+                                        <span asp-validation-for="p_ps_po" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>District</label>
+										<input type="text" class="form-control" asp-for="p_district" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46">
+                                        <span asp-validation-for="p_district" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>Pin Code </label>
+										<input type="number" class="form-control" asp-for="p_pin_code" onkeypress="if(this.value.length==6) { return false;}" min="0" onchange="no_validate(6,this)">
+                                        <span asp-validation-for="p_pin_code" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>State</label>
+										<input type="text" class="form-control" asp-for="p_state" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46">
+                                        <span asp-validation-for="p_state" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-6">
+									<div class="form-group">
+										<label>Country</label>
+										<input type="text" class="form-control" asp-for="p_country" pattern="^[a-zA-Z][\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46">
+                                        <span asp-validation-for="p_country" class="text-danger"></span>
+									</div>
+								</div>
+							</div>
+						</fieldset>
+					</div>
+
+				</div>
+				
+
+				<fieldset class="scheduler-border" id="step-section-3">
+					<legend class="scheduler-border">DETAILS OF STUDENT'S PREVIOUS-SCHOOL</legend>
+					<div class="row">
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Name of Last Attended School <span>*</span></label>
+								<input type="text" class="form-control" asp-for="last_attended_sch" pattern="^[a-zA-Z][\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" required="">
+                                <span asp-validation-for="last_attended_sch" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Board <span>*</span></label>
+								<select class="form-control" asp-for="board" required="">
+									<option value="">Select</option>
+									@foreach (var opt in boards)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="board" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Medium of Instruction <span>*</span></label>
+								<select class="form-control" asp-for="med_of_ins" required="">
+									<option value="">Select</option>
+									@foreach (var opt in mediums)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="med_of_ins" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4" style="display:none">
+							<div class="form-group">
+								<label>Is Proficiency in Sports/Music/Arts</label>
+								<select class="form-control" asp-for="proficiency" onchange="profincy(this.value)">
+									<option value="NO">Select</option>
+									@foreach (var opt in proficiencyOpts)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+							</div>
+						</div>
+
+						<div id="load_profincy"></div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Class IX Annual % <span>*</span></label>
+								<input type="number" step="0.01" class="form-control" asp-for="class_xi_percent" min="0" onchange="max_num(100,this)" required="">
+								<span asp-validation-for="class_xi_percent" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Class X Half-Yearly/Pre-Board % <span>*</span></label>
+								<input type="number" step="0.01" class="form-control" asp-for="class_x_percent" min="0" onchange="max_num(100,this)" required="">
+								<span asp-validation-for="class_x_percent" class="text-danger"></span>
+							</div>
+						</div>
+					</div>
+				</fieldset>
+
+				<fieldset class="scheduler-border">
+					<legend class="scheduler-border">XI SUBJECT CHOICE DETAILS</legend>
+					<div class="row">
+						<div class="col-sm-6">
+							<div class="form-group">
+								<label>Stream For Class XI <span>*</span></label>
+								<select class="form-control" asp-for="stream" required="" onchange="streamSubjects(this.value)">
+									<option value="">Select</option>
+									@foreach (var opt in streams)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="stream" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-6" style="display:none">
+							<div class="form-group">
+								<label>Exemplary Academic Performance</label>
+								<select class="form-control" asp-for="academic_performance" onchange="Exemplary(this.value)">
+									<option value="NO">Select</option>
+									@foreach (var opt in academicOpts)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<div class="row">
+						<div id="load_strm"></div>
+						<div id="load_Exemplary"></div>
+					</div>
+				</fieldset>
+
+				<div class="row" id="step-section-4">
+					<div class="col-sm-6">
+						<fieldset class="scheduler-border">
+							<legend class="scheduler-border">FATHER'S DETAILS</legend>
+							<div class="row">
+								<div class="col-sm-4">
+									<label> <span>*</span></label>
+									<select class="form-control" asp-for="f_pre_nm" required="">
+										<option value="">Select</option>
+										@foreach (var opt in fPreNames)
+										{
+											<option value="@opt.Value">@opt.Text</option>
+										}
+									</select>
+                                    <span asp-validation-for="f_pre_nm" class="text-danger"></span>
+								</div>
+								<div class="col-sm-8">
+									<div class="form-group">
+										<label>Father's Name <span>*</span></label>
+										<input type="text" class="form-control" asp-for="f_nm" pattern="^[a-zA-Z][\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" style="text-transform: uppercase;" required="">
+                                        <span asp-validation-for="f_nm" class="text-danger"></span>
+									</div>
+								</div>
+
+
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Aadhaar No. of Father </label>
+										<input type="number" class="form-control" asp-for="f_aadhaar_no" onkeypress="if(this.value.length==12) { return false;}" min="0" onchange="no_validate(12,this)">
+                                        <span asp-validation-for="f_aadhaar_no" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Educational Qualification</label>
+										<input type="text" class="form-control" asp-for="f_edu_quali">
+                                        <span asp-validation-for="f_edu_quali" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Father's Annual Income/Total Income <span>*</span></label>
+										<input type="number" class="form-control" asp-for="f_income" onkeypress="if(this.value.length==10) { return false;}" min="0" required="">
+                                        <span asp-validation-for="f_income" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Occupation <span>*</span></label>
+										<select class="form-control" asp-for="f_occupation" required="" onchange="f_occu_det(this.value)">
+											<option value="">Select</option>
+											@foreach (var opt in fOccupations)
+											{
+												<option value="@opt.Value">@opt.Text</option>
+											}
+										</select>
+                                        <span asp-validation-for="f_occupation" class="text-danger"></span>
+									</div>
+								</div>
+
+								<!--start occu details-->
+								<div id="f_load">
+
+								</div>
+								<!--end occu details-->
+
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Is Father an Alumnus?</label>
+										<select class="form-control" asp-for="f_alumni" onchange="get_f_alumni(this.value)">
+											@foreach (var opt in fAlumniOpts)
+											{
+												<option value="@opt.Value">@opt.Text</option>
+											}
+										</select>
+                                        <span asp-validation-for="f_alumni" class="text-danger"></span>
+									</div>
+								</div>
+
+								<input type="hidden" id="f_alumni_write_val" value="@Model?.f_alumni_write" />
+								<div id="load_f_alumni">
+
+								</div>
+
+							</div>
+					</fieldset></div>
+
+					<div class="col-sm-6">
+						<fieldset class="scheduler-border">
+							<legend class="scheduler-border">MOTHER'S DETAILS</legend>
+							<div class="row">
+								<div class="col-sm-4">
+									<label> <span>*</span></label>
+									<select class="form-control" asp-for="m_pre_nm" required="">
+										<option value="">Select</option>
+										@foreach (var opt in mPreNames)
+										{
+											<option value="@opt.Value">@opt.Text</option>
+										}
+									</select>
+                                    <span asp-validation-for="m_pre_nm" class="text-danger"></span>
+								</div>
+								<div class="col-sm-8">
+									<div class="form-group">
+										<label>Mother's Name <span>*</span></label>
+										<input type="text" class="form-control" asp-for="m_nm" pattern="^[a-zA-Z][\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" style="text-transform: uppercase;" required="">
+                                        <span asp-validation-for="m_nm" class="text-danger"></span>
+									</div>
+								</div>
+
+
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Aadhaar No. of Mother </label>
+										<input type="number" class="form-control" asp-for="m_aadhaar_no" onkeypress="if(this.value.length==12) { return false;}" min="0" onchange="no_validate(12,this)">
+                                        <span asp-validation-for="m_aadhaar_no" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Educational Qualification</label>
+										<input type="text" class="form-control" asp-for="m_edu_quali">
+                                        <span asp-validation-for="m_edu_quali" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Mother's Annual Income/Total Income</label>
+										<input type="number" class="form-control" asp-for="m_income" onkeypress="if(this.value.length==10) { return false;}" min="0">
+                                        <span asp-validation-for="m_income" class="text-danger"></span>
+									</div>
+								</div>
+
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Occupation <span>*</span></label>
+										<select class="form-control" asp-for="m_occupation" required="" onchange="m_occu_det(this.value)">
+											<option value="">Select</option>
+											@foreach (var opt in mOccupations)
+											{
+												<option value="@opt.Value">@opt.Text</option>
+											}
+										</select>
+                                        <span asp-validation-for="m_occupation" class="text-danger"></span>
+									</div>
+								</div>
+
+								<!--start occu details-->
+								<div id="m_load">
+
+								</div>
+								<!--end occu details-->
+
+								<div class="col-sm-12">
+									<div class="form-group">
+										<label>Is Mother an Alumna?</label>
+										<select class="form-control" asp-for="m_alumni" onchange="get_m_alumni(this.value)">
+											@foreach (var opt in mAlumniOpts)
+											{
+												<option value="@opt.Value">@opt.Text</option>
+											}
+										</select>
+                                        <span asp-validation-for="m_alumni" class="text-danger"></span>
+									</div>
+								</div>
+
+								<input type="hidden" id="m_alumni_write_val" value="@Model?.m_alumni_write" />
+								<div id="load_m_alumni">
+
+								</div>
+
+							</div>
+						</fieldset>
+					</div>
+
+				</div>
+				
+
+				<fieldset class="scheduler-border">
+					<legend class="scheduler-border">SIBLING'S DETAILS</legend>
+					<div class="row">
+						<div class="col-sm-12">
+							<div class="form-group">
+								<label>Is There Any Sibling Currently Studying In This School? <span style="color:red">*</span></label>
+								<select class="form-control" asp-for="sibling_curr_studying" id="sibling_curr_studying" onchange="sibling(this.value)">
+									<option value="">SELECT</option>
+									@foreach (var opt in siblingOpts)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="sibling_curr_studying" class="text-danger"></span>
+							</div>
+						</div>
+					</div>
+
+					<div class="row" id="sibling_inputs_wrapper" style="display: none;">
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>No. of Boys <span style="color:red">*</span></label>
+								<input type="number" class="form-control" asp-for="no_boy" id="no_boy" onkeypress="if(this.value.length==2) { return false;}" min="0">
+                                <span asp-validation-for="no_boy" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>No. of Girls <span style="color:red">*</span></label>
+								<input type="number" class="form-control" asp-for="no_girl" id="no_girl" onkeypress="if(this.value.length==2) { return false;}" min="0">
+                                <span asp-validation-for="no_girl" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Total No. of Children <span class="sf">(Inclusive of Applicant)</span></label>
+								<input type="number" class="form-control" asp-for="tot_child" id="tot_child" onkeypress="if(this.value.length==2) { return false;}" min="0" readonly>
+                                <span asp-validation-for="tot_child" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div id="sibling_dynamic_container" style="width: 100%; display: contents;">
+						</div>
+					</div>
+				</fieldset>
+
+				<fieldset class="scheduler-border">
+					<legend class="scheduler-border">OTHER DETAILS</legend>
+					<div class="row">
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Is Transport Required <span style="color:red">*</span></label>
+								<select class="form-control" asp-for="is_transport" onchange="getDistance(this.value)" required="">
+									<option value="">SELECT</option>
+									@foreach (var opt in transportOpts)
+									{
+										<option value="@opt.Value">@opt.Text</option>
+									}
+								</select>
+                                <span asp-validation-for="is_transport" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div id="load_distance"></div>
+					</div>
+				</fieldset>
+
+				<fieldset class="scheduler-border" id="step-section-5">
+					<legend class="scheduler-border">PHOTOGRAPH</legend>
+					<label><span style="color:red">NOTE:-</span><i style="font-size:12px">File size must be less than 200kb allowed format JPG,JPEG,PNG only.</i></label><br><br>
+					<div class="row">
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Student Photo's <span>*</span></label>
+								<input type="file" class="form-control file_upload1" asp-for="stu_photo" required="@((ViewBag.IsEdit == true || ViewBag.ExistingStuPhoto != null || !string.IsNullOrEmpty(ViewBag.SavedStuPhoto)) ? null : "required")">
+                                <span asp-validation-for="stu_photo" class="text-danger"></span>
+                                @if (ViewBag.ExistingStuPhoto != null || !string.IsNullOrEmpty(ViewBag.SavedStuPhoto))
+                                {
+                                    var imgSrc = !string.IsNullOrEmpty(ViewBag.SavedStuPhoto) ? ViewBag.SavedStuPhoto : "data:image/jpeg;base64," + ViewBag.ExistingStuPhoto;
+                                    <div class="mt-2" id="stu_photo_preview_container" style="margin-top: 10px;">
+                                        <label style="font-size: 11px; display: block; color: var(--muted); font-weight: 700;">Photograph Preview:</label>
+                                        <img id="stu_photo_preview" src="@imgSrc" style="width: 80px; height: 90px; border-radius: 6px; border: 1px solid var(--border); object-fit: cover; margin-top: 5px;" alt="Student Photo Preview" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="mt-2" id="stu_photo_preview_container" style="margin-top: 10px; display: none;">
+                                        <label style="font-size: 11px; display: block; color: var(--muted); font-weight: 700;">Photograph Preview:</label>
+                                        <img id="stu_photo_preview" src="" style="width: 80px; height: 90px; border-radius: 6px; border: 1px solid var(--border); object-fit: cover; margin-top: 5px;" alt="Student Photo Preview" />
+                                    </div>
+                                }
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Father's Photo</label>
+								<input type="file" class="form-control file_upload2" asp-for="fat_photo">
+                                <span asp-validation-for="fat_photo" class="text-danger"></span>
+                                @if (ViewBag.ExistingFatPhoto != null || !string.IsNullOrEmpty(ViewBag.SavedFatPhoto))
+                                {
+                                    var imgSrc = !string.IsNullOrEmpty(ViewBag.SavedFatPhoto) ? ViewBag.SavedFatPhoto : "data:image/jpeg;base64," + ViewBag.ExistingFatPhoto;
+                                    <div class="mt-2" id="fat_photo_preview_container" style="margin-top: 10px;">
+                                        <label style="font-size: 11px; display: block; color: var(--muted); font-weight: 700;">Photograph Preview:</label>
+                                        <img id="fat_photo_preview" src="@imgSrc" style="width: 80px; height: 90px; border-radius: 6px; border: 1px solid var(--border); object-fit: cover; margin-top: 5px;" alt="Father Photo Preview" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="mt-2" id="fat_photo_preview_container" style="margin-top: 10px; display: none;">
+                                        <label style="font-size: 11px; display: block; color: var(--muted); font-weight: 700;">Photograph Preview:</label>
+                                        <img id="fat_photo_preview" src="" style="width: 80px; height: 90px; border-radius: 6px; border: 1px solid var(--border); object-fit: cover; margin-top: 5px;" alt="Father Photo Preview" />
+                                    </div>
+                                }
+							</div>
+						</div>
+
+						<div class="col-sm-4">
+							<div class="form-group">
+								<label>Mother's Photo</label>
+								<input type="file" class="form-control file_upload3" asp-for="mot_photo">
+                                <span asp-validation-for="mot_photo" class="text-danger"></span>
+                                @if (ViewBag.ExistingMotPhoto != null || !string.IsNullOrEmpty(ViewBag.SavedMotPhoto))
+                                {
+                                    var imgSrc = !string.IsNullOrEmpty(ViewBag.SavedMotPhoto) ? ViewBag.SavedMotPhoto : "data:image/jpeg;base64," + ViewBag.ExistingMotPhoto;
+                                    <div class="mt-2" id="mot_photo_preview_container" style="margin-top: 10px;">
+                                        <label style="font-size: 11px; display: block; color: var(--muted); font-weight: 700;">Photograph Preview:</label>
+                                        <img id="mot_photo_preview" src="@imgSrc" style="width: 80px; height: 90px; border-radius: 6px; border: 1px solid var(--border); object-fit: cover; margin-top: 5px;" alt="Mother Photo Preview" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="mt-2" id="mot_photo_preview_container" style="margin-top: 10px; display: none;">
+                                        <label style="font-size: 11px; display: block; color: var(--muted); font-weight: 700;">Photograph Preview:</label>
+                                        <img id="mot_photo_preview" src="" style="width: 80px; height: 90px; border-radius: 6px; border: 1px solid var(--border); object-fit: cover; margin-top: 5px;" alt="Mother Photo Preview" />
+                                    </div>
+                                }
+							</div>
+						</div>
+					</div>
+				</fieldset>
+
+				<fieldset class="scheduler-border" id="step-section-6">
+					<legend class="scheduler-border">Declaration</legend>
+					<div class="row">
+						<div class="col-sm-12">
+							<div class="form-group">
+								<input type="checkbox" required=""> <b>I hereby state that the information provided by me is true and that the onus of any false / incorrect information shall rest entirely on me. I fully understand that on accepting the registration of my ward, the school is not in any way bound to grant admission, as the admission is purely based on availability of seats. I also understand that the decision of the Principal regarding admission will be final and binding on me.</b>
+							</div>
+						</div>
+					</div>
+				</fieldset>
+
+			<div class="row">
+					<div class="col-sm-12">
+						<center><button class="btn btn-success" id="sv_btn"><i class="fa fa-circle-o-notch fa-spin" style="display:none" id="process"></i> @(ViewBag.IsEdit == true ? "UPDATE REGISTRATION DETAILS" : "SAVE & PROCEED FOR PAYMENT")</button></center>
+					</div>
+				</div>
+			</form>
+				</div>
+			</div>
+			<div class="info-strip">
+				<span> Your information is <b>100% safe &amp; secure</b> with us.</span>
+				
+				<span style="margin-left: 60px;"> Keep all documents ready before starting the registration.</span>
+			</div>
+		</div>
+	</div><br>
+
+
+
+
+<script type="text/javascript">
+	var isEditMode = @(ViewBag.IsEdit == true ? "true" : "false");
+	var hasExistingPhoto = @(ViewBag.ExistingStuPhoto != null ? "true" : "false");
+
+	$('.datepicker:not(#dob)').datepicker({
+		format: 'dd-M-yyyy',
+		autoclose: true,
+		endDate: '-1d'
+	});
+
+	$('#dob').datepicker({
+		format: 'dd-M-yyyy',
+		autoclose: true,
+		endDate: '-14y'
+	});
+
+	var a = ['', 'one ', 'two ', 'three ', 'four ', 'five ', 'six ', 'seven ', 'eight ', 'nine ', 'ten ', 'eleven ', 'twelve ', 'thirteen ', 'fourteen ', 'fifteen ', 'sixteen ', 'seventeen ', 'eighteen ', 'nineteen '];
+	var b = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+	function getAlumniMaxDate() {
+		var dobStr = $("#dob").val();
+		if (!dobStr) return new Date();
+		var parts = dobStr.split('-');
+		if (parts.length === 3) {
+			var day = parseInt(parts[0], 10);
+			var monthStr = parts[1];
+			var year = parseInt(parts[2], 10);
+			var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+			var month = months.indexOf(monthStr.toLowerCase());
+			if (month !== -1) {
+				var d = new Date(year, month, day);
+				d.setFullYear(d.getFullYear() - 1);
+				return d;
+			}
+		}
+		return new Date();
+	}
+
+	function validateAlumniDate(selector, parentName) {
+		var val = $(selector).val();
+		if (!val) return;
+		var parts = val.split('-');
+		if (parts.length === 3) {
+			var day = parseInt(parts[0], 10);
+			var monthStr = parts[1];
+			var year = parseInt(parts[2], 10);
+			var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+			var month = months.indexOf(monthStr.toLowerCase());
+			if (month !== -1) {
+				var passingDate = new Date(year, month, day);
+				var maxDate = getAlumniMaxDate();
+				passingDate.setHours(0,0,0,0);
+				maxDate.setHours(0,0,0,0);
+				if (passingDate > maxDate) {
+					swall(parentName + "'s passing date must be at least one year before student's date of birth!", "");
+					$(selector).val('');
+					updateStepIndicators();
+				}
+			}
+		}
+	}
+
+	function dob_word(num) {
+		var parts = num.split('-');
+		if (parts.length === 3) {
+			var day = parseInt(parts[0], 10);
+			var monthStr = parts[1];
+			var year = parseInt(parts[2], 10);
+			var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+			var month = months.indexOf(monthStr.toLowerCase());
+			if (month !== -1) {
+				var dobDate = new Date(year, month, day);
+				var minDate = new Date();
+				minDate.setFullYear(minDate.getFullYear() - 14);
+				minDate.setHours(0,0,0,0);
+				dobDate.setHours(0,0,0,0);
+				if (dobDate > minDate) {
+					swall("Student age must be minimum 14 years!", "Please choose a valid Date of Birth.");
+					$("#dob").val('');
+					$("#stu_age_no").val('');
+					updateStepIndicators();
+					return;
+				}
+			}
+		}
+
+		var dob = num.split("-");
+		var dobYear = parseInt(dob[2]);
+		var todayYear = parseInt(new Date().getFullYear());
+		var age = Math.floor(todayYear - dobYear);
+
+		if ((age = age.toString()).length > 9) return 'overflow';
+		n = ('000000000' + age).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+		if (!n) return;
+		var ageword = '';
+		ageword += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'crore ' : '';
+		ageword += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'lakh ' : '';
+		ageword += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + 'thousand ' : '';
+		ageword += (n[4] != 0) ? (a[Number(n[4])] || b[n[4][0]] + ' ' + a[n[4][1]]) + 'hundred ' : '';
+		ageword += (n[5] != 0) ? ((ageword != '') ? 'and ' : '') + (a[Number(n[5])] || b[n[5][0]] + ' ' + a[n[5][1]]) : '';
+
+		if (ageword != '') {
+			$("#stu_age_no").val((ageword + 'Years Old').toUpperCase());
+		} else {
+			$("#stu_age_no").val('ZERO YEARS OLD');
+		}
+	}
+
+	$(document).on("change", "#dob", function() {
+		var maxDate = getAlumniMaxDate();
+		if ($('#f_alumni_write').length) {
+			$('#f_alumni_write').datepicker('setEndDate', maxDate);
+			validateAlumniDate('#f_alumni_write', 'Father');
+		}
+		if ($('#m_alumni_write').length) {
+			$('#m_alumni_write').datepicker('setEndDate', maxDate);
+			validateAlumniDate('#m_alumni_write', 'Mother');
+		}
+	});
+
+	$(document).on("change", "#f_alumni_write", function() {
+		validateAlumniDate('#f_alumni_write', 'Father');
+	});
+
+	$(document).on("change", "#m_alumni_write", function() {
+		validateAlumniDate('#m_alumni_write', 'Mother');
+	});
+
+	$(document).on("input", "#first_nm, #middle_nm, #last_nm, #f_nm, #m_nm, [id^='sibling_name_']", function() {
+		this.value = this.value.toUpperCase();
+	});
+
+	function get_f_alumni(value) {
+		if (value == 'YES') {
+			var existingVal = $("#f_alumni_write_val").val() || "";
+			$.ajax({
+				url: "/Home/GetFatAlumni",
+				data: { val: existingVal },
+				success: function(ret) {
+					$("#load_f_alumni").html(ret);
+					$('#f_alumni_write').datepicker({
+						format: 'dd-M-yyyy',
+						autoclose: true,
+						endDate: getAlumniMaxDate()
+					});
+				}
+			});
+		} else {
+			$("#load_f_alumni").html('');
+		}
+	}
+
+	function get_m_alumni(value) {
+		if (value == 'YES') {
+			var existingVal = $("#m_alumni_write_val").val() || "";
+			$.ajax({
+				url: "/Home/GetMotAlumni",
+				data: { val: existingVal },
+				success: function(ret) {
+					$("#load_m_alumni").html(ret);
+					$('#m_alumni_write').datepicker({
+						format: 'dd-M-yyyy',
+						autoclose: true,
+						endDate: getAlumniMaxDate()
+					});
+				}
+			});
+		} else {
+			$("#load_m_alumni").html('');
+		}
+	}
+
+	function sameAs() {
+		var r_house_no = $("#r_house_no").val();
+		var r_road_street = $("#r_road_street").val();
+		var r_locality = $("#r_locality").val();
+		var r_ps_po = $("#r_ps_po").val();
+		var r_district = $("#r_district").val();
+		var r_pin_code = $("#r_pin_code").val();
+		var r_state = $("#r_state").val();
+		var r_country = $("#r_country").val();
+
+		var ckbox = $('input[name=chk]').is(':checked')
+		if (ckbox == true) {
+			$("#p_house_no").val(r_house_no);
+			$("#p_road_street").val(r_road_street);
+			$("#p_locality").val(r_locality);
+			$("#p_ps_po").val(r_ps_po);
+			$("#p_district").val(r_district);
+			$("#p_pin_code").val(r_pin_code);
+			$("#p_state").val(r_state);
+			$("#p_country").val(r_country);
+		} else {
+			$("#p_house_no").val('');
+			$("#p_road_street").val('');
+			$("#p_locality").val('');
+			$("#p_ps_po").val('');
+			$("#p_district").val('');
+			$("#p_pin_code").val('');
+			$("#p_state").val('');
+			$("#p_country").val('');
+		}
+	}
+
+	function getDocDet(value) {
+		if (value > 0) {
+			$.ajax({
+				url: "/Home/GetDocDet",
+				data: { docType: value },
+				success: function(ret) {
+					$("#load_doc_det").html(ret);
+					if ($("#edit_doc_det_write").length) {
+						$("#doc_det_write").val($("#edit_doc_det_write").val());
+						$("#edit_doc_det_write").remove();
+					}
+				}
+			});
+		} else {
+			$("#load_doc_det").html('');
+		}
+	}
+
+	$("#stu_photo").change(function() {
+		$(".file_upload1").css("border-color", "#F0F0F0");
+		if ($('#stu_photo')[0].files.length === 0) return true;
+		var file = $('#stu_photo')[0].files[0];
+		var file_size = file.size;
+		var ext = $('#stu_photo').val().split('.').pop().toLowerCase();
+		if (file_size > 200000 || !(ext == 'png' || ext == 'jpg' || ext == 'jpeg')) {
+			swall('File size must be less than 200kb allowed format JPG,JPEG,PNG only', '');
+			$("#stu_photo").val('');
+			$("#stu_photo_base64").val('');
+			$("#stu_photo_preview_container").hide();
+			$(".file_upload1").css("border-color", "#FF0000");
+			return false;
+		}
+		var reader = new FileReader();
+		reader.onload = function(e) {
+			$("#stu_photo_base64").val(e.target.result);
+			if ($("#stu_photo_preview").length) {
+				$("#stu_photo_preview").attr("src", e.target.result);
+				$("#stu_photo_preview_container").show();
+			}
+			updateStepIndicators();
+		};
+		reader.readAsDataURL(file);
+		return true;
+	});
+
+	$("#fat_photo").change(function() {
+		$(".file_upload2").css("border-color", "#F0F0F0");
+		if ($('#fat_photo')[0].files.length === 0) return true;
+		var file = $('#fat_photo')[0].files[0];
+		var file_size = file.size;
+		var ext = $('#fat_photo').val().split('.').pop().toLowerCase();
+		if (file_size > 200000 || !(ext == 'png' || ext == 'jpg' || ext == 'jpeg')) {
+			swall('File size must be less than 200kb allowed format JPG,JPEG,PNG only', '');
+			$("#fat_photo").val('');
+			$("#fat_photo_base64").val('');
+			$("#fat_photo_preview_container").hide();
+			$(".file_upload2").css("border-color", "#FF0000");
+			return false;
+		}
+		var reader = new FileReader();
+		reader.onload = function(e) {
+			$("#fat_photo_base64").val(e.target.result);
+			if ($("#fat_photo_preview").length) {
+				$("#fat_photo_preview").attr("src", e.target.result);
+				$("#fat_photo_preview_container").show();
+			}
+			updateStepIndicators();
+		};
+		reader.readAsDataURL(file);
+		return true;
+	});
+
+	$("#mot_photo").change(function() {
+		$(".file_upload3").css("border-color", "#F0F0F0");
+		if ($('#mot_photo')[0].files.length === 0) return true;
+		var file = $('#mot_photo')[0].files[0];
+		var file_size = file.size;
+		var ext = $('#mot_photo').val().split('.').pop().toLowerCase();
+		if (file_size > 200000 || !(ext == 'png' || ext == 'jpg' || ext == 'jpeg')) {
+			swall('File size must be less than 200kb allowed format JPG,JPEG,PNG only', '');
+			$("#mot_photo").val('');
+			$("#mot_photo_base64").val('');
+			$("#mot_photo_preview_container").hide();
+			$(".file_upload3").css("border-color", "#FF0000");
+			return false;
+		}
+		var reader = new FileReader();
+		reader.onload = function(e) {
+			$("#mot_photo_base64").val(e.target.result);
+			if ($("#mot_photo_preview").length) {
+				$("#mot_photo_preview").attr("src", e.target.result);
+				$("#mot_photo_preview_container").show();
+			}
+			updateStepIndicators();
+		};
+		reader.readAsDataURL(file);
+		return true;
+	});
+
+	function blnk() {
+		$("#email").val('');
+	}
+
+	function cat(value) {
+		if (value == 1 || value == 2) {
+			$.ajax({
+				url: "/Home/GetCat",
+				success: function(ret) {
+					$("#load_cat").html(ret);
+					if ($("#edit_emp_no").length) {
+						$("#emp_no").val($("#edit_emp_no").val());
+						$("#edit_emp_no").remove();
+					}
+				}
+			});
+		} else {
+			$("#load_cat").html('');
+		}
+	}
+
+	function special_need(value) {
+		if (value == 'YES') {
+			$.ajax({
+				url: "/Home/GetSpecialNeed",
+				success: function(ret) {
+					$("#load_special_need").html(ret);
+					if ($("#edit_special_need_write").length) {
+						$("#special_need_write").val($("#edit_special_need_write").val());
+						$("#edit_special_need_write").remove();
+					}
+				}
+			});
+		} else {
+			$("#load_special_need").html('');
+		}
+	}
+
+	function profincy(value) {
+		if (value == 'YES') {
+			$.ajax({
+				url: "/Home/GetProfincy",
+				success: function(ret) {
+					$("#load_profincy").html(ret);
+					if ($("#edit_profincy_write").length) {
+						$("#profincy_write").val($("#edit_profincy_write").val());
+						$("#edit_profincy_write").remove();
+					}
+				}
+			});
+		} else {
+			$("#load_profincy").html('');
+		}
+	}
+
+
+	function Exemplary(value) {
+		if (value == 'YES') {
+			$.ajax({
+				url: "/Home/GetExemplary",
+				success: function(ret) {
+					$("#load_Exemplary").html(ret);
+					if ($("#edit_exemplary_textbox").length) {
+						$("#exemplary_textbox").val($("#edit_exemplary_textbox").val());
+						$("#edit_exemplary_textbox").remove();
+					}
+				}
+			});
+		} else {
+			$("#load_Exemplary").html('');
+		}
+	}
+
+	function f_occu_det(value) {
+		$.ajax({
+			url: "/Home/GetOccuDetFat",
+			type: "GET",
+			data: {
+				f_occu_det: value
+			},
+			success: function(ret) {
+				$("#f_load").html(ret);
+				if ($("#edit_f_buss_firm").length) {
+					$("#f_buss_firm").val($("#edit_f_buss_firm").val());
+					$("#f_buss_firm").remove();
+				}
+				if ($("#edit_f_buss_type").length) {
+					$("#f_buss_type").val($("#edit_f_buss_type").val());
+					$("#edit_f_buss_type").remove();
+				}
+				if ($("#edit_f_buss_shopkeeper").length) {
+					$("#f_buss_shopkeeper").val($("#edit_f_buss_shopkeeper").val());
+					$("#edit_f_buss_shopkeeper").remove();
+				}
+				if ($("#edit_f_buss_ownership").length) {
+					$("#f_buss_ownership").val($("#edit_f_buss_ownership").val());
+					$("#edit_f_buss_ownership").remove();
+				}
+				if ($("#edit_f_self_employed").length) {
+					$("#f_self_employed").val($("#edit_f_self_employed").val());
+					$("#edit_f_self_employed").remove();
+				}
+				if ($("#edit_f_service_org").length) {
+					$("#f_service_org").val($("#edit_f_service_org").val());
+					$("#edit_f_service_org").remove();
+				}
+				if ($("#edit_f_service_degi").length) {
+					$("#f_service_degi").val($("#edit_f_service_degi").val());
+					$("#edit_f_service_degi").remove();
+				}
+				if ($("#edit_f_service_mob_no").length) {
+					$("#f_service_mob_no").val($("#edit_f_service_mob_no").val());
+					$("#edit_f_service_mob_no").remove();
+				}
+				if ($("#edit_f_service_add").length) {
+					$("#f_service_add").val($("#edit_f_service_add").val());
+					$("#edit_f_service_add").remove();
+				}
+			}
+		});
+	}
+
+	function m_occu_det(value) {
+		$.ajax({
+			url: "/Home/GetOccuDetMot",
+			type: "GET",
+			data: {
+				m_occu_det: value
+			},
+			success: function(ret) {
+				$("#m_load").html(ret);
+				if ($("#edit_m_buss_firm").length) {
+					$("#m_buss_firm").val($("#edit_m_buss_firm").val());
+					$("#m_buss_firm").remove();
+				}
+				if ($("#edit_m_buss_type").length) {
+					$("#m_buss_type").val($("#edit_m_buss_type").val());
+					$("#edit_m_buss_type").remove();
+				}
+				if ($("#edit_m_buss_shopkeeper").length) {
+					$("#m_buss_shopkeeper").val($("#edit_m_buss_shopkeeper").val());
+					$("#edit_m_buss_shopkeeper").remove();
+				}
+				if ($("#edit_m_buss_ownership").length) {
+					$("#m_buss_ownership").val($("#edit_m_buss_ownership").val());
+					$("#edit_m_buss_ownership").remove();
+				}
+				if ($("#edit_m_self_employed").length) {
+					$("#m_self_employed").val($("#edit_m_self_employed").val());
+					$("#edit_m_self_employed").remove();
+				}
+				if ($("#edit_m_service_org").length) {
+					$("#m_service_org").val($("#edit_m_service_org").val());
+					$("#edit_m_service_org").remove();
+				}
+				if ($("#edit_m_service_degi").length) {
+					$("#m_service_degi").val($("#edit_m_service_degi").val());
+					$("#edit_m_service_degi").remove();
+				}
+				if ($("#edit_m_service_mob_no").length) {
+					$("#m_service_mob_no").val($("#edit_m_service_mob_no").val());
+					$("#edit_m_service_mob_no").remove();
+				}
+				if ($("#edit_m_service_add").length) {
+					$("#m_service_add").val($("#edit_m_service_add").val());
+					$("#edit_m_service_add").remove();
+				}
+			}
+		});
+	}
+
+	function streamSubjects(value) {
+		$.ajax({
+			url: "/Home/GetStrmSubj",
+			type: "GET",
+			data: {
+				stream: value
+			},
+			success: function(ret) {
+				$("#load_strm").html(ret);
+				if ($("#edit_selected_subject_option").length) {
+					var optVal = $("#edit_selected_subject_option").val();
+					if (optVal) {
+						$("#chk_" + optVal).prop('checked', true);
+					}
+					$("#edit_selected_subject_option").remove();
+				}
+			}
+		});
+	}
+
+	var initialSiblings = @Html.Raw(Json.Serialize(Model?.siblings ?? new System.Collections.Generic.List<SiblingViewModel>()));
+
+	function sibling(value) {
+		if (value == 'YES') {
+			$("#sibling_inputs_wrapper").slideDown();
+			$("#no_boy, #no_girl").prop("required", true);
+			calculateSiblings();
+		} else {
+			$("#sibling_inputs_wrapper").slideUp();
+			$("#no_boy, #no_girl").prop("required", false).val("");
+			$("#tot_child").val("");
+			$("#sibling_dynamic_container").html("");
+		}
+	}
+
+	function calculateSiblings() {
+		var boys = parseInt($("#no_boy").val()) || 0;
+		var girls = parseInt($("#no_girl").val()) || 0;
+		var total = boys + girls;
+		$("#tot_child").val(total > 0 ? total : "");
+
+		var numSiblings = total;
+
+
+		var container = $("#sibling_dynamic_container");
+		var currentCount = container.find(".sibling-row-group").length;
+
+		if (numSiblings > currentCount) {
+			for (var i = currentCount; i < numSiblings; i++) {
+				var siblingIndex = i;
+				var ordinal = getOrdinal(siblingIndex + 1);
+				
+				var initialName = (window.initialSiblings && window.initialSiblings[siblingIndex]) ? window.initialSiblings[siblingIndex].name || "" : "";
+				var initialClass = (window.initialSiblings && window.initialSiblings[siblingIndex]) ? window.initialSiblings[siblingIndex].class || "" : "";
+				var initialAdmNo = (window.initialSiblings && window.initialSiblings[siblingIndex]) ? window.initialSiblings[siblingIndex].admissionNo || "" : "";
+
+				var html = `
+					<div class="row sibling-row-group" id="sibling_row_${siblingIndex}" style="width: 100%; display: contents;">
+						<div class="col-sm-12" style="float: left; width: 100%;"><hr style="border-top: 1px dashed #cbd5e1; margin: 15px 0;"/></div>
+						<div class="col-sm-4" style="float: left;">
+							<div class="form-group">
+								<label>${ordinal} Sibling's Name <span style="color:red">*</span></label>
+								<input type="text" class="form-control" name="siblings[${siblingIndex}].Name" id="sibling_name_${siblingIndex}" value="${initialName}" pattern="^[a-zA-Z][\\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" style="text-transform: uppercase;" required>
+							</div>
+						</div>
+						<div class="col-sm-4" style="float: left;">
+							<div class="form-group">
+								<label>${ordinal} Sibling's Class <span style="color:red">*</span></label>
+								<input type="text" class="form-control" name="siblings[${siblingIndex}].Class" id="sibling_class_${siblingIndex}" value="${initialClass}" pattern="^[a-zA-Z][\\sa-zA-Z]*" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46" required>
+							</div>
+						</div>
+						<div class="col-sm-4" style="float: left;">
+							<div class="form-group">
+								<label>${ordinal} Sibling's Admission No. <span style="color:red">*</span></label>
+								<input type="text" class="form-control" name="siblings[${siblingIndex}].AdmissionNo" id="sibling_adm_no_${siblingIndex}" value="${initialAdmNo}" onkeypress="return event.charCode >= 65 && event.charCode <= 90 || event.charCode >= 97 && event.charCode <= 122 || event.charCode == 32 || event.charCode == 46 || event.charCode >= 48 && event.charCode <= 57" required>
+							</div>
+						</div>
+					</div>
+				`;
+				container.append(html);
+			}
+		} else if (numSiblings < currentCount) {
+			for (var i = currentCount - 1; i >= numSiblings; i--) {
+				$("#sibling_row_" + i).remove();
+			}
+		}
+	}
+
+	function getOrdinal(n) {
+		var s = ["th", "st", "nd", "rd"],
+			v = n % 100;
+		return n + (s[(v - 20) % 10] || s[v] || s[0]);
+	}
+
+	$(document).on("input", "#no_boy, #no_girl", function() {
+		calculateSiblings();
+	});
+
+	$(document).ready(function() {
+		var initialSibling = $("#sibling_curr_studying").val();
+		if (initialSibling === "YES") {
+			$("#sibling_inputs_wrapper").show();
+			$("#no_boy, #no_girl").prop("required", true);
+			calculateSiblings();
+		}
+		var initialFatAlumni = $("#f_alumni").val();
+		if (initialFatAlumni === "YES") {
+			get_f_alumni("YES");
+		}
+		var initialMotAlumni = $("#m_alumni").val();
+		if (initialMotAlumni === "YES") {
+			get_m_alumni("YES");
+		}
+
+		// Unconditional page reload / edit mode initializations
+		if ($("#category").val()) {
+			cat($("#category").val());
+		}
+		if ($("#stu_spcial_need").val()) {
+			special_need($("#stu_spcial_need").val());
+		}
+		if ($("#add_proff_doc").val()) {
+			getDocDet($("#add_proff_doc").val());
+		}
+		if ($("#proficiency").val()) {
+			profincy($("#proficiency").val());
+		}
+		if ($("#academic_performance").val()) {
+			Exemplary($("#academic_performance").val());
+		}
+		if ($("#stream").val()) {
+			streamSubjects($("#stream").val());
+		}
+		if ($("#f_occupation").val()) {
+			f_occu_det($("#f_occupation").val());
+		}
+		if ($("#m_occupation").val()) {
+			m_occu_det($("#m_occupation").val());
+		}
+		if ($("#is_transport").val()) {
+			getDistance($("#is_transport").val());
+		}
+	});
+
+	function getDistance(value) {
+		if (value == 'YES') {
+			$.ajax({
+				url: "/Home/GetBusDistance",
+				success: function(ret) {
+					$("#load_distance").html(ret);
+					if ($("#edit_bus_distance_write").length) {
+						$("#bus_distance_write").val($("#edit_bus_distance_write").val());
+						$("#edit_bus_distance_write").remove();
+					}
+				}
+			});
+		} else {
+			$("#load_distance").html('');
+		}
+	}
+
+	var isAadhaarUnique = true;
+
+	$(document).on("change", "#stu_aadhaar_no", function() {
+		var val = $(this).val();
+		if (!val) return;
+		if (val.length === 12) {
+			$.ajax({
+				url: "/Home/CheckAadhaarUnique",
+				data: { 
+					aadhaar: val,
+					excludeId: typeof isEditMode !== 'undefined' && isEditMode ? @(ViewBag.Id ?? 0) : null
+				},
+				success: function(res) {
+					if (res && res.unique === false) {
+						isAadhaarUnique = false;
+						swall("This Student Aadhaar Number is already registered!", "Please enter a unique Aadhaar number.");
+						$("#stu_aadhaar_no").addClass("is-invalid");
+					} else {
+						isAadhaarUnique = true;
+						$("#stu_aadhaar_no").removeClass("is-invalid");
+					}
+				}
+			});
+		}
+	});
+
+	$(document).on("input", "#stu_aadhaar_no", function() {
+		isAadhaarUnique = true;
+		$("#stu_aadhaar_no").removeClass("is-invalid");
+	});
+
+	$("#adm_xi_form").on("submit", function(event) {
+		var numOfChk = $('input[name="chbox[]"]:checked').length;
+		if (numOfChk < 1) {
+			event.preventDefault();
+			swall('Optional Subjects is Required..!', 'Choose Any One');
+			return false;
+		}
+
+		// Validation for DOB is minimum 14 years from today's date
+		var dobStr = $("#dob").val();
+		if (dobStr) {
+			var parts = dobStr.split('-');
+			if (parts.length === 3) {
+				var day = parseInt(parts[0], 10);
+				var monthStr = parts[1];
+				var year = parseInt(parts[2], 10);
+				
+				var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+				var month = months.indexOf(monthStr.toLowerCase());
+				
+				if (month !== -1) {
+					var dobDate = new Date(year, month, day);
+					var minDate = new Date();
+					minDate.setFullYear(minDate.getFullYear() - 14);
+					minDate.setHours(0,0,0,0);
+					dobDate.setHours(0,0,0,0);
+					if (dobDate > minDate) {
+						event.preventDefault();
+						swall("Student age must be minimum 14 years!", "DOB must be on or before " + minDate.toLocaleDateString());
+						$("#dob").focus();
+						return false;
+					}
+				}
+			}
+		}
+
+		// Validation for Father Alumnus passing date (must be at least one year before student's DOB)
+		var fAlumni = $("#f_alumni").val();
+		if (fAlumni === "YES") {
+			var fAlumniDateStr = $("#f_alumni_write").val();
+			if (fAlumniDateStr) {
+				var parts = fAlumniDateStr.split('-');
+				if (parts.length === 3) {
+					var day = parseInt(parts[0], 10);
+					var monthStr = parts[1];
+					var year = parseInt(parts[2], 10);
+					
+					var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+					var month = months.indexOf(monthStr.toLowerCase());
+					
+					if (month !== -1) {
+						var passingDate = new Date(year, month, day);
+						var maxDate = getAlumniMaxDate();
+						maxDate.setHours(0,0,0,0);
+						passingDate.setHours(0,0,0,0);
+						
+						if (passingDate > maxDate) {
+							event.preventDefault();
+							swall("Father's passing date must be at least one year before student's date of birth!", "");
+							$("#f_alumni_write").focus();
+							return false;
+						}
+					}
+				}
+			}
+		}
+
+		// Validation for Mother Alumna passing date (must be at least one year before student's DOB)
+		var mAlumni = $("#m_alumni").val();
+		if (mAlumni === "YES") {
+			var mAlumniDateStr = $("#m_alumni_write").val();
+			if (mAlumniDateStr) {
+				var parts = mAlumniDateStr.split('-');
+				if (parts.length === 3) {
+					var day = parseInt(parts[0], 10);
+					var monthStr = parts[1];
+					var year = parseInt(parts[2], 10);
+					
+					var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+					var month = months.indexOf(monthStr.toLowerCase());
+					
+					if (month !== -1) {
+						var passingDate = new Date(year, month, day);
+						var maxDate = getAlumniMaxDate();
+						maxDate.setHours(0,0,0,0);
+						passingDate.setHours(0,0,0,0);
+						
+						if (passingDate > maxDate) {
+							event.preventDefault();
+							swall("Mother's passing date must be at least one year before student's date of birth!", "");
+							$("#m_alumni_write").focus();
+							return false;
+						}
+					}
+				}
+			}
+		}
+
+		// Validation for Student's Aadhaar uniqueness (AJAX check flag)
+		if (!isAadhaarUnique || $("#stu_aadhaar_no").hasClass("is-invalid")) {
+			event.preventDefault();
+			swall("This Student Aadhaar Number is already registered!", "Please enter a unique Aadhaar number.");
+			$("#stu_aadhaar_no").focus();
+			return false;
+		}
+
+		// Validation for duplicate Aadhaar numbers within the form
+		var stuAadhaar = ($("#stu_aadhaar_no").val() || "").trim();
+		var fatAadhaar = ($("#f_aadhaar_no").val() || "").trim();
+		var motAadhaar = ($("#m_aadhaar_no").val() || "").trim();
+
+		if (stuAadhaar) {
+			if (stuAadhaar === fatAadhaar) {
+				event.preventDefault();
+				swall("Student's Aadhaar cannot match Father's Aadhaar!", "");
+				$("#f_aadhaar_no").focus();
+				return false;
+			}
+			if (stuAadhaar === motAadhaar) {
+				event.preventDefault();
+				swall("Student's Aadhaar cannot match Mother's Aadhaar!", "");
+				$("#m_aadhaar_no").focus();
+				return false;
+			}
+		}
+		if (fatAadhaar && fatAadhaar === motAadhaar) {
+			event.preventDefault();
+			swall("Father's Aadhaar cannot match Mother's Aadhaar!", "");
+			$("#m_aadhaar_no").focus();
+			return false;
+		}
+
+		// Validation for Address Proof Document number if Aadhaar is selected
+		var docType = $("#add_proff_doc").val();
+		if (docType === "1") {
+			var docNo = $("#doc_det_write").val() || "";
+			var cleanDocNo = docNo.trim();
+			if (cleanDocNo.length !== 12 || !/^\d{12}$/.test(cleanDocNo)) {
+				event.preventDefault();
+				swall('Address Proof Aadhaar Number must be exactly 12 digits!', 'Please enter a valid 12-digit Aadhaar number');
+				$("#doc_det_write").focus();
+				return false;
+			}
+		}
+
+		$("#sv_btn").prop('disabled', true);
+		$("#process").show();
+	});
+
+	function no_validate(req_no, id) {
+		var dyn_id = id.id;
+		var val = $("#" + dyn_id).val();
+		if (!val) return; // Ignore validation if empty (optional field)
+		var count = val.length;
+		if (count != req_no) {
+			$("#" + dyn_id).val('');
+			$("#" + dyn_id).focus();
+			swall('Enter Valid Entry..!');
+		}
+	}
+
+	function max_num(max_no, id) {
+		var dyn_id = id.id;
+		var val = Number($("#" + dyn_id).val());
+		if (val > max_no) {
+			$("#" + dyn_id).val('');
+			$("#" + dyn_id).focus();
+			swall('Enter Valid Entry..!');
+		}
+	}
+
+	function swall(para1, para2) {
+		swal({
+			title: para1,
+			html: para2,
+			type: 'error',
+			showConfirmButton: true,
+			showCancelButton: false,
+			confirmButtonText: 'OK',
+			cancelButtonText: '',
+			animation: true,
+			allowEscapeKey: false,
+			confirmButtonColor: '#f27474',
+			cancelButtonColor: '#f27474',
+			timer: 0,
+			allowOutsideClick: false
+		});
+	}
+
+	$(document).ready(function() {
+		// Click navigation for progress panel items
+		$(document).on("click", ".progress-list li", function() {
+			var target = $(this).attr("data-target");
+			if (target) {
+				var targetEl = $(target);
+				if (targetEl.length) {
+					var offset = $(window).width() < 992 ? 70 : 30;
+					$('html, body').animate({
+						scrollTop: targetEl.offset().top - offset
+					}, 500);
+				}
+			}
+		});
+
+		// Check step completion dynamically
+		function checkStepCompletion(stepNum) {
+			var section = $("#step-section-" + stepNum);
+			if (!section.length) return false;
+
+			var isComplete = true;
+			
+			// Find visible required inputs, selects, textareas
+			section.find("input[required]:visible, select[required]:visible, textarea[required]:visible").each(function() {
+				var val = $(this).val();
+				if ($(this).is(":checkbox")) {
+					if (!$(this).is(":checked")) {
+						isComplete = false;
+						return false; // Break loop
+					}
+				} else if ($(this).is(":file")) {
+					if (!$(this).val()) {
+						isComplete = false;
+						return false; // Break loop
+					}
+				} else {
+					if (!val || val.trim() === "" || val === "SELECT" || val === "Select" || val === "Select Category" || val === "Select Gender") {
+						isComplete = false;
+						return false; // Break loop
+					}
+				}
+			});
+
+			if (!isComplete) return false;
+
+			// Step 3 specific check: Optional subjects checklist (chbox[]) if stream is selected
+			if (stepNum === 3) {
+				var streamSelected = $("#stream").val();
+				if (streamSelected && streamSelected !== "") {
+					var optionalChecked = $("input[name='chbox[]']:checked").length > 0;
+					if ($("input[name='chbox[]']").length > 0 && !optionalChecked) {
+						isComplete = false;
+					}
+				}
+			}
+
+			// Step 5 specific check: Photo uploads
+			if (stepNum === 5) {
+				var hasStuFile = $("#stu_photo").val() !== "";
+				var hasStuBase64 = $("#stu_photo_base64").val() !== "";
+				if (!hasStuFile && !hasStuBase64 && !hasExistingPhoto) {
+					isComplete = false;
+				}
+			}
+
+			return isComplete;
+		}
+
+		// Update indicators (show checkmark if completed)
+		function updateStepIndicators() {
+			for (var step = 1; step <= 6; step++) {
+				var isComplete = checkStepCompletion(step);
+				var li = $(".progress-list li[data-target='#step-section-" + step + "']");
+				var dot = li.find(".step-dot");
+
+				if (isComplete) {
+					li.addClass("completed");
+					dot.html('<i class="fa fa-check"></i>');
+				} else {
+					li.removeClass("completed");
+					dot.html(step);
+				}
+			}
+		}
+
+		// Bind input / change / keyup events
+		$(document).on("input change keyup", "#adm_xi_form input, #adm_xi_form select, #adm_xi_form textarea", function() {
+			updateStepIndicators();
+		});
+
+		// ScrollSpy function to highlight active progress item and scroll active item into view on mobile
+		$(window).on("scroll", function() {
+			var scrollPos = $(document).scrollTop();
+			var offsetOffset = $(window).width() < 992 ? 100 : 180;
+			
+			var sections = [
+				{ id: "#step-section-1", step: 1 },
+				{ id: "#step-section-2", step: 2 },
+				{ id: "#step-section-3", step: 3 },
+				{ id: "#step-section-4", step: 4 },
+				{ id: "#step-section-5", step: 5 },
+				{ id: "#step-section-6", step: 6 }
+			];
+			
+			var activeStep = 1;
+			for (var i = 0; i < sections.length; i++) {
+				var el = $(sections[i].id);
+				if (el.length && scrollPos >= el.offset().top - offsetOffset) {
+					activeStep = sections[i].step;
+				}
+			}
+			
+			var targetLi = $(".progress-list li[data-target='#step-section-" + activeStep + "']");
+			if (targetLi.length && !targetLi.hasClass("active")) {
+				$(".progress-list li").removeClass("active");
+				targetLi.addClass("active");
+				
+				// Center active step horizontally on smaller screen sizes
+				if ($(window).width() < 992) {
+					var container = $(".progress-list");
+					if (container.length) {
+						var scrollLeft = targetLi.position().left + container.scrollLeft() - (container.width() / 2) + (targetLi.outerWidth() / 2);
+						container.stop().animate({ scrollLeft: scrollLeft }, 200);
+					}
+				}
+			}
+		});
+
+		// Initialize active class and completion indicators on load
+		$(window).trigger("scroll");
+		updateStepIndicators();
+	});
+</script></body></html>

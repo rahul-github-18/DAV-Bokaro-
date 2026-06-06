@@ -1,0 +1,574 @@
+@model Dav4BokaroDotNet.Models.Registration
+@{
+    Layout = null;
+    
+    // Convert photo to base64 data URL
+    string stuPhotoBase64 = "";
+    if (Model.stu_photo != null && Model.stu_photo.Length > 0)
+    {
+        stuPhotoBase64 = $"data:image/jpeg;base64,{Convert.ToBase64String(Model.stu_photo)}";
+    }
+
+    string mappedStream = Model.stream switch
+    {
+        "1" => "PCM",
+        "2" => "PCB",
+        "3" => "COMMERCE",
+        "4" => "ARTS",
+        _ => Model.stream?.ToUpper() ?? ""
+    };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student ID Card - @Model.first_nm @Model.last_nm</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --blue: #1e40af;
+            --light-blue: #eff6ff;
+            --orange: #ff6508;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --shadow: rgba(15, 23, 42, 0.08);
+            --card-width: 325px;
+            --card-height: 480px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f1f5f9;
+            color: var(--ink);
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Top Action Bar */
+        .action-bar {
+            width: 100%;
+            max-width: 800px;
+            background: #ffffff;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px var(--shadow), 0 2px 4px -1px var(--shadow);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-bar h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-print {
+            background: var(--blue);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-print:hover {
+            background: #1e3a8a;
+            transform: translateY(-1px);
+        }
+
+        /* ID Cards Wrapper */
+        .id-cards-container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Premium ID Card Card Layout */
+        .id-card {
+            width: var(--card-width);
+            height: var(--card-height);
+            background: #ffffff;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            box-shadow: 0 10px 15px -3px var(--shadow), 0 4px 6px -2px var(--shadow);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background-image: radial-gradient(circle at 100% 0%, rgba(30, 64, 175, 0.03) 0%, transparent 80%);
+        }
+
+        /* Card Header */
+        .id-header {
+            background: linear-gradient(135deg, var(--blue), #1d4ed8);
+            padding: 16px 12px 14px;
+            text-align: center;
+            color: white;
+            position: relative;
+            border-bottom: 4px solid var(--orange);
+        }
+
+        .id-header .school-logo {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            padding: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: absolute;
+            left: 12px;
+            top: 15px;
+        }
+
+        .id-header .school-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-left: 42px;
+            line-height: 1.2;
+        }
+
+        .id-header .school-addr {
+            font-size: 0.62rem;
+            font-weight: 500;
+            opacity: 0.9;
+            margin-left: 42px;
+            margin-top: 2px;
+        }
+
+        /* ID Card Badge */
+        .id-badge {
+            background: var(--orange);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 10px auto 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Photo Area */
+        .id-photo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 18px 0 10px;
+            position: relative;
+        }
+
+        .id-photo {
+            width: 110px;
+            height: 125px;
+            border-radius: 12px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--border);
+            object-fit: cover;
+            background-color: #f8fafc;
+        }
+
+        .id-photo-placeholder {
+            width: 110px;
+            height: 125px;
+            border-radius: 12px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--border);
+            background-color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--muted);
+        }
+
+        .id-photo-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 5px;
+        }
+
+        .id-photo-placeholder span {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Student Name */
+        .student-name {
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--blue);
+            text-transform: uppercase;
+            padding: 0 10px;
+            margin-bottom: 4px;
+        }
+
+        .student-reg {
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        /* Details Grid */
+        .id-details-table {
+            width: 100%;
+            padding: 0 20px;
+            border-collapse: collapse;
+        }
+
+        .id-details-table td {
+            padding: 4px 0;
+            font-size: 0.78rem;
+            vertical-align: top;
+        }
+
+        .id-details-table td.label {
+            font-weight: 600;
+            color: var(--muted);
+            width: 32%;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+        }
+
+        .id-details-table td.colon {
+            width: 5%;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .id-details-table td.value {
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        /* Card Footer */
+        .id-footer {
+            margin-top: auto;
+            background: var(--light-blue);
+            border-top: 1px solid rgba(30, 64, 175, 0.1);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .id-footer-text {
+            font-size: 0.62rem;
+            font-weight: 600;
+            color: var(--blue);
+            text-transform: uppercase;
+        }
+
+        .id-footer-qr {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: white;
+            padding: 1px;
+        }
+
+        /* ID Card Back Side */
+        .id-card-back {
+            background-image: radial-gradient(circle at 0% 100%, rgba(255, 101, 8, 0.02) 0%, transparent 80%);
+        }
+
+        .id-card-back .id-header {
+            background: var(--ink);
+            border-bottom: 4px solid var(--blue);
+            padding: 12px;
+        }
+
+        .id-card-back .id-header .school-name {
+            margin-left: 0;
+            font-size: 0.8rem;
+        }
+
+        .id-card-back .id-header .school-addr {
+            margin-left: 0;
+        }
+
+        .id-card-back-content {
+            padding: 20px;
+            font-size: 0.76rem;
+            line-height: 1.4;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .back-section-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            padding-bottom: 2px;
+        }
+
+        .back-address {
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: 15px;
+            font-size: 0.74rem;
+        }
+
+        .back-terms {
+            list-style: none;
+            margin-bottom: auto;
+        }
+
+        .back-terms li {
+            position: relative;
+            padding-left: 10px;
+            font-size: 0.64rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .back-terms li::before {
+            content: "•";
+            color: var(--orange);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            top: -1px;
+        }
+
+        .back-signatures {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 15px;
+            padding: 0 10px;
+        }
+
+        .sig-container {
+            text-align: center;
+        }
+
+        .sig-line {
+            border-top: 1px solid var(--ink);
+            width: 80px;
+            margin: 0 auto 4px;
+        }
+
+        .sig-label {
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: var(--ink);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .back-footer {
+            text-align: center;
+            font-size: 0.58rem;
+            color: var(--muted);
+            padding-top: 12px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            font-weight: 500;
+        }
+
+        /* Printable Media Queries */
+        @@media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .action-bar {
+                display: none !important;
+            }
+            .id-cards-container {
+                gap: 0;
+                padding: 0;
+                display: block;
+            }
+            .id-card {
+                box-shadow: none !important;
+                border: 1px solid #000000 !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin: 10px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Action Bar -->
+    <div class="action-bar">
+        <h2>
+            <i class="fa fa-id-card-o"></i> Student Identity Card
+        </h2>
+        <div>
+            <button onclick="window.print()" class="btn-print">
+                <i class="fa fa-print"></i> Print ID Card
+            </button>
+            <button onclick="window.close()" class="btn-print" style="background: var(--muted); margin-left: 10px;">
+                Close Window
+            </button>
+        </div>
+    </div>
+
+    <!-- ID Cards Container (Front and Back side) -->
+    <div class="id-cards-container">
+        
+        <!-- ==================== FRONT SIDE ==================== -->
+        <div class="id-card">
+            <!-- Header -->
+            <div class="id-header">
+                <img src="/images/logo.jpg" class="school-logo" alt="School Logo">
+                <div class="school-name">DAV Public School</div>
+                <div class="school-addr">Sector-IV, B. S. City, Jharkhand</div>
+            </div>
+
+            <!-- ID Badge -->
+            <div style="text-align: center;">
+                <span class="id-badge">STUDENT IDENTITY CARD</span>
+            </div>
+
+            <!-- Student Photo -->
+            <div class="id-photo-container">
+                @if (!string.IsNullOrEmpty(stuPhotoBase64))
+                {
+                    <img src="@stuPhotoBase64" class="id-photo" alt="Student Photo">
+                }
+                else
+                {
+                    <div class="id-photo-placeholder">
+                        <i class="fa fa-user-circle"></i>
+                        <span>No Photo</span>
+                    </div>
+                }
+            </div>
+
+            <!-- Student Name & Registration -->
+            <h3 class="student-name">@Model.first_nm @Model.middle_nm @Model.last_nm</h3>
+            <div class="student-reg">REGISTRATION ID: #@Model.Id.ToString("D5")</div>
+
+            <!-- Details Grid -->
+            <table class="id-details-table" style="margin-left: 10px;">
+                <tr>
+                    <td class="label">Class / Stream</td>
+                    <td class="colon">:</td>
+                    <td class="value">Class XI / @mappedStream</td>
+                </tr>
+                <tr>
+                    <td class="label">Father's Name</td>
+                    <td class="colon">:</td>
+                    <td class="value">@Model.f_pre_nm.Trim() @Model.f_nm.Trim()</td>
+                </tr>
+                <tr>
+                    <td class="label">Date of Birth</td>
+                    <td class="colon">:</td>
+                    <td class="value">@Model.dob.ToString("dd-MMM-yyyy")</td>
+                </tr>
+                <tr>
+                    <td class="label">Blood Group</td>
+                    <td class="colon">:</td>
+                    <td class="value">@Model.blood_grp</td>
+                </tr>
+                <tr>
+                    <td class="label">Contact No.</td>
+                    <td class="colon">:</td>
+                    <td class="value">@Model.contact_no</td>
+                </tr>
+            </table>
+
+            <!-- Card Footer -->
+            <div class="id-footer">
+                <div class="id-footer-text">Academic Session 2026-27</div>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=http://davbokaro.org/Home/Success/@Model.Id" class="id-footer-qr" alt="QR Code" />
+            </div>
+        </div>
+
+        <!-- ==================== BACK SIDE ==================== -->
+        <div class="id-card id-card-back">
+            <!-- Header -->
+            <div class="id-header">
+                <div class="school-name">DAV Public School</div>
+                <div class="school-addr">Sector-IV, Bokaro Steel City, Jharkhand - 827004</div>
+            </div>
+
+            <!-- Back Content -->
+            <div class="id-card-back-content">
+                
+                <!-- Address Section -->
+                <div class="back-section-title">Residential Address</div>
+                <div class="back-address" style="text-transform: uppercase;">
+                    @Model.r_house_no, @Model.r_road_street, @Model.r_locality, <br>
+                    P.S. & P.O. @Model.r_ps_po, Dist. @Model.r_district, <br>
+                    @Model.r_state - @Model.r_pin_code
+                </div>
+
+                <!-- Instructions Section -->
+                <div class="back-section-title">Instructions</div>
+                <ul class="back-terms">
+                    <li>This card is a temporary identification card and is valid for session 2026-2027 only.</li>
+                    <li>This card is non-transferable and must be worn inside the school campus.</li>
+                    <li>Loss of card must be reported to the office immediately.</li>
+                    <li>In case of emergency, please call: <strong>@Model.contact_no</strong>.</li>
+                </ul>
+
+                <!-- Signatures -->
+                <div class="back-signatures">
+                    <div class="sig-container">
+                        <div class="sig-line" style="border-color: #cbd5e1;"></div>
+                        <div class="sig-label" style="color: var(--muted);">Parent Sign</div>
+                    </div>
+                    <div class="sig-container">
+                        <div style="font-family: 'Courier New', monospace; font-size: 0.72rem; font-weight: bold; color: var(--blue); margin-bottom: 2px; transform: rotate(-5deg); letter-spacing: 1px;">DAV BOKARO</div>
+                        <div class="sig-line"></div>
+                        <div class="sig-label">Principal</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="id-footer back-footer" style="background: transparent; justify-content: center;">
+                DAV PUBLIC SCHOOL, BOKARO © 2026-2027 ALL RIGHTS RESERVED
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

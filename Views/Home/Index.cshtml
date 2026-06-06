@@ -1,0 +1,177 @@
+@model Dav4BokaroDotNet.Models.LoginViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>D.A.V. Bokaro</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+
+<body class="page-login">
+    <div class="container login-container">
+        <!-- Success Alert -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success text-center py-3" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" data-dismiss="alert" class="close" aria-label="Close"
+                        style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); border: none; background: transparent; font-size: 20px; font-weight: bold; cursor: pointer; color: #166534; outline: none;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        }
+
+        <!-- Header Card -->
+        <div class="masthead-card">
+            <div class="logo-wrapper">
+                <img src="/images/logo.jpg" alt="DAV Logo">
+            </div>
+            <h1 class="school-name">D.A.V. PUBLIC SCHOOL, SECTOR-IV</h1>
+            <p class="school-subtitle">BOKARO</p>
+            <p class="session-title">REGISTRATION FOR CLASS XI (2026-2027)</p>
+            
+            <a asp-controller="Home" asp-action="Guidelines" class="register-btn">CLICK TO REGISTER</a>
+        </div>
+
+        <!-- Hero Grid Section -->
+        <div class="hero-grid">
+            <!-- Left Side: Poster -->
+            <div class="notice-card">
+                <div class="notice-media">
+                    <img src="/images/admision_notice2026-27_xi.jpeg" alt="Admission Notice">
+                </div>
+            </div>
+
+            <!-- Right Side: Login -->
+            <div class="login-card">
+                <div class="login-avatar">
+                    <i class="fa fa-user"></i>
+                </div>
+                <h3 class="login-title">REGISTERED</h3>
+                <h4 class="login-subtitle">APPLICANT LOGIN</h4>
+
+                <form asp-controller="Home" asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors text-danger"></div>
+
+                    <!-- Role Selection -->
+                    <div class="form-group">
+                        <i class="fa fa-users input-icon"></i>
+                        <select asp-for="Role" class="form-control">
+                            <option value="Student">STUDENT LOGIN</option>
+                            <option value="Admin">ADMIN LOGIN</option>
+                        </select>
+                        <span asp-validation-for="Role" class="text-danger"></span>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="form-group">
+                        <i class="fa fa-user input-icon"></i>
+                        <input asp-for="Username" class="form-control" placeholder="USERNAME" />
+                        <span asp-validation-for="Username" class="text-danger"></span>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group">
+                        <i class="fa fa-lock input-icon"></i>
+                        <input asp-for="Password" class="form-control" type="password" placeholder="PASSWORD" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="form-group mb-0">
+                        <input type="submit" class="btn-submit" value="LOGIN">
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Subjects Table Section -->
+        <div class="streams-card">
+            <div class="section-title">
+                <h5>Available Streams & Subjects</h5>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Stream</th>
+                            <th>Opt</th>
+                            <th>Subject 1</th>
+                            <th>Subject 2</th>
+                            <th>Subject 3</th>
+                            <th>Subject 4</th>
+                            <th>Subject 5</th>
+                            <th>Subject 6</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td rowspan="3" class="stream-cell">Science</td>
+                            <td>A</td>
+                            <td>English</td>
+                            <td>Physics</td>
+                            <td>Chemistry</td>
+                            <td>Maths</td>
+                            <td>Biology</td>
+                            <td>PE / Music / Painting</td>
+                        </tr>
+                        <tr>
+                            <td>B</td>
+                            <td>English</td>
+                            <td>Physics</td>
+                            <td>Chemistry</td>
+                            <td>Maths</td>
+                            <td>CS / IP</td>
+                            <td>PE / Music / Painting</td>
+                        </tr>
+                        <tr>
+                            <td>C</td>
+                            <td>English</td>
+                            <td>Physics</td>
+                            <td>Chemistry</td>
+                            <td>Bio / Maths</td>
+                            <td>PE / Hindi</td>
+                            <td>Music / Painting</td>
+                        </tr>
+                        <tr>
+                            <td class="stream-cell">Commerce</td>
+                            <td>-</td>
+                            <td>English</td>
+                            <td>Accountancy</td>
+                            <td>Economics</td>
+                            <td>B.Studies</td>
+                            <td>Maths / IP / Entrep.</td>
+                            <td>PE / Music / Painting</td>
+                        </tr>
+                        <tr>
+                            <td class="stream-cell">Arts</td>
+                            <td>-</td>
+                            <td>English</td>
+                            <td>Geography</td>
+                            <td>Hist / Pol.Sc</td>
+                            <td>Economics</td>
+                            <td>Hindi / Maths / IP</td>
+                            <td>PE / Music / Painting</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+    <script src="/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

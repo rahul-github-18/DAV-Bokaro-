@@ -1,0 +1,641 @@
+@model Dav4BokaroDotNet.Models.Registration
+@{
+    Layout = null;
+    
+    // Convert photos to base64 data URLs for embedding in PDF
+    string stuPhotoBase64 = "";
+    if (Model.stu_photo != null && Model.stu_photo.Length > 0)
+    {
+        stuPhotoBase64 = $"data:image/jpeg;base64,{Convert.ToBase64String(Model.stu_photo)}";
+    }
+
+    string fatPhotoBase64 = "";
+    if (Model.fat_photo != null && Model.fat_photo.Length > 0)
+    {
+        fatPhotoBase64 = $"data:image/jpeg;base64,{Convert.ToBase64String(Model.fat_photo)}";
+    }
+
+    string motPhotoBase64 = "";
+    if (Model.mot_photo != null && Model.mot_photo.Length > 0)
+    {
+        motPhotoBase64 = $"data:image/jpeg;base64,{Convert.ToBase64String(Model.mot_photo)}";
+    }
+
+    // Map numeric IDs for Stream and Occupation fields
+    string mappedStream = Model.stream switch
+    {
+        "1" => "PCM",
+        "2" => "PCB",
+        "3" => "COMMERCE",
+        "4" => "ARTS",
+        _ => Model.stream?.ToUpper() ?? ""
+    };
+
+    string mappedFOccupation = Model.f_occupation switch
+    {
+        "1" => "BUSINESS",
+        "2" => "SERVICE",
+        "3" => "PROFESSIONAL",
+        _ => Model.f_occupation?.ToUpper() ?? ""
+    };
+
+    string mappedMOccupation = Model.m_occupation switch
+    {
+        "1" => "BUSINESS",
+        "2" => "SERVICE",
+        "3" => "PROFESSIONAL",
+        "4" => "HOME MAKER",
+        _ => Model.m_occupation?.ToUpper() ?? ""
+    };
+
+    string fDetailedOcc = mappedFOccupation;
+    if (Model.f_occupation == "1" && !string.IsNullOrEmpty(Model.f_buss_firm))
+    {
+        fDetailedOcc += $" ({Model.f_buss_firm})";
+    }
+    else if (Model.f_occupation == "2" && !string.IsNullOrEmpty(Model.f_service_org))
+    {
+        fDetailedOcc += $" ({Model.f_service_org})";
+    }
+
+    string mDetailedOcc = mappedMOccupation;
+    if (Model.m_occupation == "1" && !string.IsNullOrEmpty(Model.m_buss_firm))
+    {
+        mDetailedOcc += $" ({Model.m_buss_firm})";
+    }
+    else if (Model.m_occupation == "2" && !string.IsNullOrEmpty(Model.m_service_org))
+    {
+        mDetailedOcc += $" ({Model.m_service_org})";
+    }
+
+    string mappedAddressProof = Model.add_proff_doc switch
+    {
+        "1" => "AADHAAR CARD",
+        "2" => "VOTER ID CARD",
+        "3" => "POSTPAID MOBILE BILL",
+        "4" => "ELECTRICITY BILL",
+        "5" => "PASSPORT",
+        "6" => "GAS CONNECTION",
+        "7" => "RATION CARD",
+        _ => Model.add_proff_doc?.ToUpper() ?? "ADDRESS PROOF"
+    };
+}
+
+@functions {
+    public string DisplayValue(string? val, string defaultVal = "—")
+    {
+        if (string.IsNullOrWhiteSpace(val) || 
+            val.Equals("NA", StringComparison.OrdinalIgnoreCase) || 
+            val.Equals("NULL", StringComparison.OrdinalIgnoreCase) || 
+            val.Equals("Not Applicable", StringComparison.OrdinalIgnoreCase))
+        {
+            return defaultVal;
+        }
+        return val.Trim();
+    }
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registration Successful - @Model.first_nm?.ToUpper() @Model.last_nm?.ToUpper()</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body class="page-success">
+
+    <!-- Top Action Bar -->
+    <div class="action-bar">
+        <div class="action-container">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: rgba(30, 64, 175, 0.1); color: var(--blue);">
+                    <i class="fa fa-file-pdf-o" style="font-size: 1.1rem;"></i>
+                </span>
+                <span style="font-weight: 600; font-size: 1.05rem; letter-spacing: 0.5px; color: var(--ink); text-transform: uppercase;">Admission Form Receipt</span>
+            </div>
+            <div style="display: flex; gap: 14px;">
+                <a href="/Home/PaymentReceipt/@Model.Id" class="btn-action btn-receipt" style="background: var(--orange); color: white; border: none; font-weight: 600; text-decoration: none; padding: 10px 20px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
+                    <i class="fa fa-file-text-o"></i> View Payment Receipt
+                </a>
+                <button onclick="downloadPDF()" class="btn-action btn-pdf">
+                    <i class="fa fa-download"></i> Download PDF
+                </button>
+                <button onclick="window.print()" class="btn-action btn-print">
+                    <i class="fa fa-print"></i> Print Form
+                </button>
+                <a href="/" class="btn-action btn-home">
+                    <i class="fa fa-home"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Alert (Hidden in print) -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="success-banner">
+            <div class="alert-premium">
+                <i class="fa fa-check-circle"></i>
+                <div>
+                    <h4>Registration Successful!</h4>
+                    <p>@TempData["SuccessMessage"]</p>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- PDF Printable Document Content -->
+    <div class="pdf-wrapper">
+        <div class="pdf-document" style="padding: 0; border-radius: 12px; overflow: hidden; background: #ffffff;">
+            <div id="pdf-content" style="background: #ffffff;">
+                
+                <!-- ==================== PAGE 1 ==================== -->
+                <div class="pdf-page" style="padding: 10mm 15mm;">
+                    <!-- School Header Table -->
+                    <table class="school-header-table">
+                        <tr>
+                            <td style="width: 75px; vertical-align: middle; padding: 0; padding-bottom: 10px;">
+                                <img src="/images/logo.jpg" style="width: 70px; height: 70px; object-fit: contain;" alt="School Logo">
+                            </td>
+                            <td style="vertical-align: middle; padding: 0 0 10px 15px;">
+                                <h1 class="school-name-text">DAV Public School</h1>
+                                <p class="school-address-text">Sector-IV, Bokaro Steel City, Jharkhand - 827004</p>
+                                <span class="session-badge">Academic Session 2026-2027</span>
+                            </td>
+                            <td style="text-align: right; vertical-align: middle; padding: 0; padding-bottom: 10px; width: 220px;">
+                                <div class="reg-no-label">Registration No:</div>
+                                <div class="reg-no-value">#@Model.Id.ToString("D5")</div>
+                                <div>
+                                    <span class="status-badge" style="background: rgba(16, 185, 129, 0.1); color: #047857; border-color: rgba(16, 185, 129, 0.2);">
+                                        <i class="fa fa-check-circle"></i> SUBMITTED &amp; PAID
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Title -->
+                    <div class="doc-title">
+                        Class XI Admission Registration Receipt
+                    </div>
+
+                    <!-- Section 1: Application Summary Card -->
+                    <div class="card-container" style="background: #eff6ff; border-color: #bfdbfe;">
+                        <div style="font-size: 0.8rem; font-weight: 600; color: var(--blue); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">1. Application Summary</div>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 33.3%; padding: 4px 0;">
+                                    <div style="font-size: 0.68rem; font-weight: 600; color: var(--muted); text-transform: uppercase;">Registration No.</div>
+                                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--ink);">#@Model.Id.ToString("D5")</div>
+                                </td>
+                                <td style="width: 33.3%; padding: 4px 0;">
+                                    <div style="font-size: 0.68rem; font-weight: 600; color: var(--muted); text-transform: uppercase;">Applied Class</div>
+                                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--ink);">Class XI</div>
+                                </td>
+                                <td style="width: 33.3%; padding: 4px 0;">
+                                    <div style="font-size: 0.68rem; font-weight: 600; color: var(--muted); text-transform: uppercase;">Submission Date</div>
+                                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--ink);">@Model.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt")</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width: 33.3%; padding: 8px 0 2px;">
+                                    <div style="font-size: 0.68rem; font-weight: 600; color: var(--muted); text-transform: uppercase;">Student Name</div>
+                                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--ink); text-transform: uppercase;">@DisplayValue($"{Model.first_nm} {Model.middle_nm} {Model.last_nm}".Replace("  ", " "))</div>
+                                </td>
+                                <td style="width: 33.3%; padding: 8px 0 2px;">
+                                    <div style="font-size: 0.68rem; font-weight: 600; color: var(--muted); text-transform: uppercase;">Contact Number</div>
+                                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--ink);">@DisplayValue(Model.contact_no)</div>
+                                </td>
+                                <td style="width: 33.3%; padding: 8px 0 2px;">
+                                    <div style="font-size: 0.68rem; font-weight: 600; color: var(--muted); text-transform: uppercase;">Email</div>
+                                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--ink); text-transform: lowercase;">@DisplayValue(Model.email)</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Section 2: Student Information -->
+                    <div class="section-header">2. Student Information</div>
+                    <div class="card-container" style="padding: 4px 10px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 50%; vertical-align: top; padding-right: 10px; border-right: 1px solid #f1f5f9;">
+                                    <table class="grid-table" style="margin-bottom: 0;">
+                                        <tr>
+                                            <td class="label-col" style="width: 40%;">Full Name</td>
+                                            <td class="val-col" style="text-transform: uppercase;">@DisplayValue($"{Model.first_nm} {Model.middle_nm} {Model.last_nm}".Replace("  ", " "))</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Date of Birth</td>
+                                            <td class="val-col">@Model.dob.ToString("dd-MMM-yyyy")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Student's Age</td>
+                                            <td class="val-col" style="text-transform: uppercase;">@DisplayValue(Model.stu_age_no)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Gender</td>
+                                            <td class="val-col">@DisplayValue(Model.gender?.ToUpper())</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Blood Group</td>
+                                            <td class="val-col">@DisplayValue(Model.blood_grp)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Religion</td>
+                                            <td class="val-col">@DisplayValue(Model.religion?.ToUpper())</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Special Needs</td>
+                                            <td class="val-col">@DisplayValue(Model.stu_spcial_need?.ToUpper()) @(!string.IsNullOrEmpty(Model.special_need_write) && Model.special_need_write != "NA" ? $"({Model.special_need_write})" : "")</td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td style="width: 50%; vertical-align: top; padding-left: 10px;">
+                                    <table class="grid-table" style="margin-bottom: 0;">
+                                        <tr>
+                                            <td class="label-col" style="width: 40%;">Nationality</td>
+                                            <td class="val-col">@DisplayValue(Model.nationality?.ToUpper())</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Mother Tongue</td>
+                                            <td class="val-col">@DisplayValue(Model.mother_tounge?.ToUpper())</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Caste / Category</td>
+                                            <td class="val-col">@DisplayValue(Model.stu_caste?.ToUpper()) / @DisplayValue(Model.category?.ToUpper()) @(!string.IsNullOrEmpty(Model.emp_no) ? $"({Model.emp_no})" : "")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Aadhaar Number</td>
+                                            <td class="val-col">@DisplayValue(Model.stu_aadhaar_no)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Birth Cert No.</td>
+                                            <td class="val-col">@DisplayValue(Model.dob_no)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label-col">Address Proof</td>
+                                            <td class="val-col">@mappedAddressProof @(!string.IsNullOrEmpty(Model.doc_det_write) && Model.doc_det_write != "NA" ? $"(No: {Model.doc_det_write})" : "")</td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Section 3: Academic Details -->
+                    <div class="section-header">3. Academic Details &amp; Subject Choice</div>
+                    <div class="card-container" style="padding: 10px 14px;">
+                        <table class="grid-table" style="margin-bottom: 8px;">
+                            <tr>
+                                <td class="label-col" style="width: 25%;">Previous School</td>
+                                <td class="val-col" style="width: 25%;">@DisplayValue(Model.last_attended_sch?.ToUpper())</td>
+                                <td class="label-col" style="width: 20%; padding-left: 15px;">Board</td>
+                                <td class="val-col" style="width: 30%;">@DisplayValue(Model.board?.ToUpper())</td>
+                            </tr>
+                            <tr>
+                                <td class="label-col">Medium</td>
+                                <td class="val-col">@DisplayValue(Model.med_of_ins?.ToUpper())</td>
+                                <td class="label-col" style="padding-left: 15px;">Stream Selected</td>
+                                <td class="val-col" style="color: var(--blue); font-weight: 600; font-size: 0.9rem;">@mappedStream</td>
+                            </tr>
+                            <tr>
+                                <td class="label-col">Class IX Annual %</td>
+                                <td class="val-col"><strong>@Model.class_xi_percent%</strong></td>
+                                <td class="label-col" style="padding-left: 15px;">Class X Half-Yearly %</td>
+                                <td class="val-col"><strong>@Model.class_x_percent%</strong></td>
+                            </tr>
+                        </table>
+
+                        <div style="font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; margin: 8px 0 4px; letter-spacing: 0.3px;">Subjects Selected:</div>
+                        <div style="margin-top: 4px;">
+                            <span class="subject-badge">@Model.sub1</span>
+                            <span class="subject-badge">@Model.sub2</span>
+                            <span class="subject-badge">@Model.sub3</span>
+                            <span class="subject-badge">@Model.sub4</span>
+                            <span class="subject-badge">@Model.sub5</span>
+                            @if (!string.IsNullOrEmpty(Model.sub6) && Model.sub6 != "NA" && Model.sub6 != "N/A" && Model.sub6 != "—")
+                            {
+                                <span class="subject-badge">@Model.sub6</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PAGE 2 ==================== -->
+                <div class="pdf-page page-break" style="padding: 10mm 15mm;">
+                    <!-- School Sub-Header on Page 2 -->
+                    <table class="page2-header-table">
+                        <tr>
+                            <td style="vertical-align: middle; padding: 0; padding-bottom: 6px;">
+                                <img src="/images/logo.jpg" style="width: 26px; height: 26px; object-fit: contain; vertical-align: middle; margin-right: 6px;" />
+                                <span style="font-size: 0.95rem; font-weight: 600; color: var(--blue); text-transform: uppercase; vertical-align: middle; letter-spacing: 0.3px;">DAV Public School, Sector-IV</span>
+                            </td>
+                            <td style="text-align: right; vertical-align: middle; padding: 0; padding-bottom: 6px; font-size: 0.74rem; font-weight: 700; color: var(--muted); width: 220px;">
+                                Registration No: <strong style="color: var(--orange);">#@Model.Id.ToString("D5")</strong>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Section 4: Parent Information -->
+                    <div class="section-header">4. Parent Information</div>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
+                        <tr>
+                            <td style="width: 50%; vertical-align: top; padding-right: 6px;">
+                                <div class="parent-info-card">
+                                    <div class="parent-card-header"><i class="fa fa-user"></i> Father Details</div>
+                                    <table class="parent-data-table">
+                                        <tr>
+                                            <td class="label">Name</td>
+                                            <td class="value" style="text-transform: uppercase;">@DisplayValue($"{Model.f_pre_nm} {Model.f_nm}".Replace("  ", " "))</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Aadhaar No.</td>
+                                            <td class="value">@DisplayValue(Model.f_aadhaar_no)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Education</td>
+                                            <td class="value">@DisplayValue(Model.f_edu_quali)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Annual Income</td>
+                                            <td class="value">@DisplayValue(Model.f_income) @(!string.IsNullOrEmpty(Model.f_income) && Model.f_income != "NA" ? "/ Annum" : "")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Occupation</td>
+                                            <td class="value">@fDetailedOcc</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Is Alumnus?</td>
+                                            <td class="value">@Model.f_alumni @(!string.IsNullOrEmpty(Model.f_alumni_write) && Model.f_alumni_write != "NA" ? $"(Date: {Model.f_alumni_write})" : "")</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                            <td style="width: 50%; vertical-align: top; padding-left: 6px;">
+                                <div class="parent-info-card">
+                                    <div class="parent-card-header"><i class="fa fa-user-o"></i> Mother Details</div>
+                                    <table class="parent-data-table">
+                                        <tr>
+                                            <td class="label">Name</td>
+                                            <td class="value" style="text-transform: uppercase;">@DisplayValue($"{Model.m_pre_nm} {Model.m_nm}".Replace("  ", " "))</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Aadhaar No.</td>
+                                            <td class="value">@DisplayValue(Model.m_aadhaar_no)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Education</td>
+                                            <td class="value">@DisplayValue(Model.m_edu_quali)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Annual Income</td>
+                                            <td class="value">@DisplayValue(Model.m_income) @(!string.IsNullOrEmpty(Model.m_income) && Model.m_income != "NA" ? "/ Annum" : "")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Occupation</td>
+                                            <td class="value">@mDetailedOcc</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Is Alumna?</td>
+                                            <td class="value">@Model.m_alumni @(!string.IsNullOrEmpty(Model.m_alumni_write) && Model.m_alumni_write != "NA" ? $"(Date: {Model.m_alumni_write})" : "")</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Section 5: Address -->
+                    <div class="section-header">5. Address Details</div>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
+                        <tr>
+                            <td style="width: 50%; vertical-align: top; padding-right: 6px; box-sizing: border-box;">
+                                <div class="parent-info-card">
+                                    <div class="parent-card-header">Residential Address</div>
+                                    <div style="font-size: 0.76rem; font-weight: 600; line-height: 1.4; color: #333; text-transform: uppercase;">
+                                        @Model.r_house_no, @Model.r_road_street, <br>
+                                        @Model.r_locality, P.S &amp; P.O: @Model.r_ps_po, <br>
+                                        Dist: @Model.r_district, State: @Model.r_state - @Model.r_pin_code, <br>
+                                        Country: @Model.r_country
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="width: 50%; vertical-align: top; padding-left: 6px; box-sizing: border-box;">
+                                <div class="parent-info-card" style="min-height: 85px;">
+                                    <div class="parent-card-header">Permanent Address</div>
+                                    @if (string.IsNullOrEmpty(Model.p_house_no) || Model.p_house_no == "NA" || Model.p_house_no == "Not Applicable" || (Model.p_house_no == Model.r_house_no && Model.p_locality == Model.r_locality))
+                                    {
+                                        <div style="padding: 10px; border: 1.5px dashed var(--green); border-radius: 8px; background: var(--light-green); font-size: 0.74rem; font-weight: 700; color: var(--green); text-align: center; margin-top: 4px;">
+                                            <i class="fa fa-check-circle"></i> Permanent Address same as Residential Address
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div style="font-size: 0.76rem; font-weight: 600; line-height: 1.4; color: #333; text-transform: uppercase;">
+                                            @Model.p_house_no, @Model.p_road_street, <br>
+                                            @Model.p_locality, P.S &amp; P.O: @Model.p_ps_po, <br>
+                                            Dist: @Model.p_district, State: @Model.p_state - @Model.p_pin_code, <br>
+                                            Country: @Model.p_country
+                                        </div>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Sibling, Transport & Other Details (Compact) -->
+                    <div class="card-container" style="padding: 8px 12px; margin-bottom: 12px; background: #fafafa;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 50%; vertical-align: top; padding-right: 10px;">
+                                    <div style="font-weight: 600; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.3px;">Sibling Info</div>
+                                    <div style="font-size: 0.74rem; font-weight: 600; color: #333; line-height: 1.35;">
+                                        Studying Sibling: @Model.sibling_curr_studying <br>
+                                        Total Children: @DisplayValue(Model.tot_child, "1") (Boys: @DisplayValue(Model.no_boy, "0"), Girls: @DisplayValue(Model.no_girl, "0"))
+                                        @{
+                                            var sibList = ViewBag.Siblings as List<Dav4BokaroDotNet.Models.SiblingDetail>;
+                                        }
+                                        @if (Model.sibling_curr_studying == "YES" && sibList != null && sibList.Any())
+                                        {
+                                            for (int i = 0; i < sibList.Count; i++)
+                                            {
+                                                var sib = sibList[i];
+                                                <br><span style="font-size: 0.7rem; color: var(--muted);">@(i + 1). @sib.Name (Class: @sib.Class, Adm: @sib.AdmissionNo)</span>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                                <td style="width: 50%; vertical-align: top; padding-left: 10px; border-left: 1px solid var(--line);">
+                                    <div style="font-weight: 600; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.3px;">School Transport</div>
+                                    <div style="font-size: 0.74rem; font-weight: 600; color: #333; line-height: 1.35;">
+                                        School Transport: @Model.is_transport @(!string.IsNullOrEmpty(Model.bus_distance_write) ? $" (Stop/Dist: {Model.bus_distance_write})" : "")
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Section 6: Photographs -->
+                    <div class="section-header">6. Uploaded Photographs</div>
+                    <table class="doc-grid-table">
+                        <tr>
+                            <!-- Student Photo Card -->
+                            <td class="doc-column">
+                                <div class="document-card">
+                                    <div class="document-card-inner">
+                                        @if (!string.IsNullOrEmpty(stuPhotoBase64))
+                                        {
+                                            <img src="@stuPhotoBase64" class="doc-image-thumb" alt="Student Photo">
+                                            <div class="doc-title-label">Student Photo</div>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-user-circle doc-icon-placeholder"></i>
+                                            <div class="doc-title-label">Student Photo</div>
+                                            <div class="doc-value-label">Not Uploaded</div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Father Photo Card -->
+                            <td class="doc-column">
+                                <div class="document-card">
+                                    <div class="document-card-inner">
+                                        @if (!string.IsNullOrEmpty(fatPhotoBase64))
+                                        {
+                                            <img src="@fatPhotoBase64" class="doc-image-thumb" alt="Father Photo">
+                                            <div class="doc-title-label">Father Photo</div>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-user-circle doc-icon-placeholder"></i>
+                                            <div class="doc-title-label">Father Photo</div>
+                                            <div class="doc-value-label">Not Uploaded</div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Mother Photo Card -->
+                            <td class="doc-column">
+                                <div class="document-card">
+                                    <div class="document-card-inner">
+                                        @if (!string.IsNullOrEmpty(motPhotoBase64))
+                                        {
+                                            <img src="@motPhotoBase64" class="doc-image-thumb" alt="Mother Photo">
+                                            <div class="doc-title-label">Mother Photo</div>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-user-circle doc-icon-placeholder"></i>
+                                            <div class="doc-title-label">Mother Photo</div>
+                                            <div class="doc-value-label">Not Uploaded</div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Declaration -->
+                    <div style="font-size: 0.68rem; line-height: 1.4; color: #4a5568; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; background: var(--soft); margin-bottom: 12px; text-align: justify; page-break-inside: avoid; break-inside: avoid;">
+                        <strong>Declaration:</strong> I hereby declare that the particulars furnished above are true, complete and correct to the best of my knowledge and belief. In the event of any information being found false or incorrect at any stage, my candidature/admission is liable to be cancelled without notice. I also agree to abide by all the rules and regulations of the school administration.
+                    </div>
+
+                    <!-- QR Verification & Signatures -->
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid;">
+                        <tr>
+                            <!-- QR Code on the Left -->
+                            <td style="width: 80px; padding: 0; vertical-align: top;">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=http://davbokaro.org/Home/Success/@Model.Id" style="width: 70px; height: 70px; border: 1px solid #cbd5e1; padding: 3px; border-radius: 4px; background: #fff;" alt="QR Code" />
+                            </td>
+                            <!-- Verification Text next to QR -->
+                            <td style="vertical-align: middle; padding-left: 8px; width: 220px;">
+                                <div style="font-size: 0.72rem; font-weight: 600; color: var(--blue); text-transform: uppercase; letter-spacing: 0.3px;">Scan to View Full Application Online</div>
+                                <div style="font-size: 0.64rem; color: var(--muted); font-weight: 600; margin-top: 2px; line-height: 1.2;">
+                                    DAV admission verification system.<br>
+                                    Ref: davbokaro.org/XI-@Model.Id.ToString("D5")
+                                </div>
+                            </td>
+                            <!-- Signatures on the Right -->
+                            <td style="vertical-align: bottom; padding: 0;">
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="width: 33.3%; text-align: center; padding: 0; vertical-align: bottom; height: 50px;">
+                                            <div style="display: inline-block; border-top: 1.2px solid var(--ink); width: 100px; text-align: center; padding-top: 4px; font-size: 0.68rem; font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.3px;">
+                                                Student
+                                            </div>
+                                        </td>
+                                        <td style="width: 33.3%; text-align: center; padding: 0; vertical-align: bottom; height: 50px;">
+                                            <div style="display: inline-block; border-top: 1.2px solid var(--ink); width: 100px; text-align: center; padding-top: 4px; font-size: 0.68rem; font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.3px;">
+                                                Parent
+                                            </div>
+                                        </td>
+                                        <td style="width: 33.3%; text-align: center; padding: 0; vertical-align: bottom; height: 50px;">
+                                            <div style="display: inline-block; border-top: 1.2px solid var(--ink); width: 100px; text-align: center; padding-top: 4px; font-size: 0.68rem; font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.3px;">
+                                                Authority
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Footer Note -->
+                    <div style="border-top: 1px solid #cbd5e1; padding-top: 6px; font-size: 0.62rem; text-align: center; color: var(--muted); font-weight: 600; line-height: 1.25;">
+                        Generated on: @DateTime.Now.ToString("dd-MMM-yyyy hh:mm tt") <br>
+                        This is a computer-generated admission receipt and does not require a physical signature.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+    
+    <!-- html2pdf.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        function downloadPDF() {
+            // Get the element we want to convert to PDF
+            const element = document.getElementById('pdf-content');
+            
+            // Configure the pdf creation parameters
+            const opt = {
+                margin:       [0, 0, 0, 0], // zero margin since margins are defined internally via pdf-page padding
+                filename:     'DAV_Bokaro_Registration_' + '@Model.Id.ToString("D5")' + '.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2.5, 
+                    useCORS: true,
+                    letterRendering: true,
+                    logging: false,
+                    scrollY: 0,
+                    scrollX: 0
+                },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: ['css', 'legacy'] }
+            };
+
+            // Generate and save the PDF
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // Trigger PDF generation automatically after page load (with small delay to ensure rendering)
+        window.addEventListener('DOMContentLoaded', (event) => {
+            setTimeout(downloadPDF, 1500);
+        });
+    </script>
+</body>
+</html>

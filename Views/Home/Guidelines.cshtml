@@ -1,0 +1,185 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registration Guidelines</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/js/jquery-2.1.4.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="page-guidelines">
+    <div class="guidelines-container">
+        @if (ViewBag.RegistrationStatus == "Closed" || TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger text-center p-3 mb-4" role="alert" style="border-radius: 12px; font-weight: 600; box-shadow: 0 4px 15px rgba(231,76,60,0.1); border-left: 5px solid #e74c3c; font-family: 'Outfit', sans-serif;">
+                <i class="fa fa-exclamation-triangle mr-2"></i> The Registration Form is currently CLOSED. New registrations are not being accepted at this time.
+            </div>
+        }
+
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="logo-wrapper">
+                <img src="/images/logo.jpg" alt="DAV School Logo">
+            </div>
+            <h1 class="school-name">D.A.V. PUBLIC SCHOOL, SECTOR-IV</h1>
+            <p class="school-subtitle">BOKARO, ESTD. 1973</p>
+            
+            <h2 class="page-title">REGISTRATION GUIDELINES</h2>
+            <div class="title-divider"></div>
+            <p class="page-subtitle">Please read the instructions carefully before proceeding with the registration process.</p>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Guidelines Card (Left Column) -->
+            <div class="card card-guidelines">
+                <div class="card-header">
+                    <i class="fa fa-file-text-o header-icon"></i>
+                    <h3>GUIDELINES</h3>
+                </div>
+                <ul class="guideline-list">
+                    <li>
+                        <span class="list-bullet">a)</span>
+                        <div class="list-text">Please keep Birth Certificate ready. (Bearing the Sl.No. in certificate issued by Municipal Corporation/ State/ Local Authority)</div>
+                    </li>
+                    <li>
+                        <span class="list-bullet">b)</span>
+                        <div class="list-text">All the contents filled in the registration form like the DOB of the child/ Child name/Mother Name/ Father name should be same as mentioned in the Birth Certificate.</div>
+                    </li>
+                    <li>
+                        <span class="list-bullet">c)</span>
+                        <div class="list-text">Scanned Passport size photograph of the child, Father and Mother (Size upto 200KB, scanned in JPG, JPEG or PNG format only, Also ensure that the Student passport size photo should be in formal White dress with Dark Background).</div>
+                    </li>
+                    <li>
+                        <span class="list-bullet">d)</span>
+                        <div class="list-text">If any sibling of the ward (having same parents) is studying in DAV SEC-IV, then the Admission Number, Name and Class of the sibling has to be given.</div>
+                    </li>
+                    <li>
+                        <span class="list-bullet">e)</span>
+                        <div class="list-text">Application Fee is Rs. 1000/- (non-refundable) shall be paid through the link available at the the end of Registration Process.</div>
+                    </li>
+                </ul>
+
+                <div class="class-xi-section">
+                    <h4>For Class XI:</h4>
+                    <p>Document No. 1: Birth Certificate issued by State Government / Local Authority bearing the Name of the Child on the certificate.</p>
+                </div>
+            </div>
+
+            <!-- Right Column Cards -->
+            <div class="right-column">
+                <!-- Note Card -->
+                <div class="card card-note">
+                    <div class="card-header">
+                        <i class="fa fa-bell-o header-icon"></i>
+                        <h3>NOTE</h3>
+                    </div>
+                    <ul class="guideline-list">
+                        <li>
+                            <span class="list-bullet">a)</span>
+                            <div class="list-text">Kindly ensure that the credentials/relevant documents attached with the application form are self-attested.</div>
+                        </li>
+                        <li>
+                            <span class="list-bullet">b)</span>
+                            <div class="list-text">At the time of the admission, all the relevant original documents will be verified.</div>
+                        </li>
+                        <li>
+                            <span class="list-bullet">c)</span>
+                            <div class="list-text font-uppercase">NO CHANGES IN DATA WOULD BE ENTERTAINED AFTER THE SUBMISSION OF THE FORM AND RELEVANT DOCUMENTS.</div>
+                        </li>
+                        <li>
+                            <span class="list-bullet">d)</span>
+                            <div class="list-text">For any query regarding registration process mail us at <a href="mailto:davbokaro@yahoo.co.in" class="contact-link">davbokaro@yahoo.co.in</a> or contact at <span class="contact-numbers">8578860537, 9835355266</span></div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Registration Process Card -->
+                <div class="card card-process">
+                    <div class="card-header">
+                        <i class="fa fa-cog header-icon"></i>
+                        <h3>REGISTRATION PROCESS</h3>
+                    </div>
+                    <div class="timeline-container">
+                        <div class="timeline-line"></div>
+                        <div class="timeline-steps">
+                            <div class="timeline-step">
+                                <div class="step-number">1</div>
+                                <div class="step-title">Step – 1</div>
+                                <div class="step-desc">Filling up of all details.</div>
+                            </div>
+                            <div class="timeline-step">
+                                <div class="step-number">2</div>
+                                <div class="step-title">Step – 2</div>
+                                <div class="step-desc">Uploading of Photographs.</div>
+                            </div>
+                            <div class="timeline-step">
+                                <div class="step-number">3</div>
+                                <div class="step-title">Step – 3</div>
+                                <div class="step-desc">Completion of Payment Process.</div>
+                            </div>
+                            <div class="timeline-step">
+                                <div class="step-number">4</div>
+                                <div class="step-title">Step – 4</div>
+                                <div class="step-desc">Successful Registration Message (A Login ID and Password will be sent to registered mobile no. through which you can view your duly filled form).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agreement Bottom Bar -->
+        @if (ViewBag.RegistrationStatus == "Closed")
+        {
+            <div class="agreement-bar closed-bar" style="background: rgba(231, 76, 60, 0.05); border: 1px solid rgba(231, 76, 60, 0.2); padding: 18px 24px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-family: 'Outfit', sans-serif;">
+                <span class="agreement-text" style="color: #e74c3c; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; margin: 0;">
+                    <i class="fa fa-lock" style="font-size: 1.1rem;"></i> Registrations are closed. You cannot proceed with the registration.
+                </span>
+                <button class="start-btn" disabled style="background: #a0aec0; cursor: not-allowed; box-shadow: none;">
+                    <span>FORM CLOSED</span>
+                    <i class="fa fa-ban" style="margin-left: 8px;"></i>
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="agreement-bar">
+                <label class="agreement-label" for="agree-checkbox">
+                    <input type="checkbox" id="agree-checkbox" class="agree-input" />
+                    <span class="agreement-text">
+                        I hereby agree and acknowledge that I have read and understood the instructions/ guidelines stated above in totality.
+                    </span>
+                </label>
+                <button id="start-btn" class="start-btn" disabled onclick="window.location.href='/Home/Register'">
+                    <span>START REGISTRATION</span>
+                    <i class="fa fa-arrow-right"></i>
+                </button>
+            </div>
+        }
+    </div>
+
+    <script type="text/javascript">
+        $(document).ready(function() {
+            var checkbox = $('#agree-checkbox');
+            var btn = $('#start-btn');
+            
+            checkbox.on('change', function() {
+                if ($(this).is(':checked')) {
+                    btn.prop('disabled', false);
+                } else {
+                    btn.prop('disabled', true);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
